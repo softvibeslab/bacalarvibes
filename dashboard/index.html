@@ -605,6 +605,53 @@ document.querySelectorAll(".chip").forEach(function (chip) {
   });
   ov.querySelector("button").addEventListener("click", () => { ov.style.display = "none"; });
 })();
+
+// Comunidad Autosustentable: corredor agrícola + proyectos con ficha (imagen al clic)
+(function () {
+  const A = "assets/autosustentable/";
+  // corredor agrícola (sureste + sector oeste), en tono dorado-verde
+  const agroRing = [
+    [18.668, -87.9772], [18.6655, -87.976], [18.662, -87.9758], [18.658, -87.9772],
+    [18.6545, -87.9795], [18.6542, -87.9845], [18.655, -87.9895], [18.658, -87.9905],
+    [18.6605, -87.9875], [18.6615, -87.9838], [18.664, -87.9825], [18.6665, -87.9832],
+    [18.668, -87.981], [18.6665, -87.979]
+  ];
+  L.polygon(agroRing, { color: "#b08d2f", weight: 2, fillColor: "#c9a93f", fillOpacity: 0.18, opacity: 0.9, dashArray: "4 4" }).addTo(map);
+  L.marker([18.6598, -87.984], { interactive: false, icon: L.divIcon({ className: "", html: '<div class="pin-label">Comunidad autosustentable</div>', iconSize: [200, 22], iconAnchor: [100, 11] }) }).addTo(map);
+
+  const PROY = [
+    ["Milpa maya", [18.663, -87.9786], "milpa-maya", "Maíz, frijol y calabaza sembrados juntos, como siempre se hizo. La milpa alimenta a la comunidad."],
+    ["Gallineros móviles", [18.6595, -87.9775], "gallinero-movil", "Gallineros sobre ruedas en pastizal rotativo: huevo, abono y suelo regenerado."],
+    ["Huerta agrovoltaica", [18.666, -87.9845], "huerta-agrovoltaica", "Camas de cultivo bajo pérgolas de paneles solares: comida y energía del mismo suelo."],
+    ["Apiario de melipona", [18.6612, -87.9772], "apiario", "Miel medicinal de la abeja maya sin aguijón, junto a las flores del corredor."],
+    ["Cocina comunal", [18.6605, -87.9808], "cocina-comunal", "Gran palapa con comales de leña, mesas largas y faroles: el corazón social del campo."],
+    ["Aula en la selva", [18.6577, -87.9833], "aula-selva", "Plataforma circular de madera entre los árboles: escuela de agroecología a cielo abierto."],
+    ["Vivero forestal", [18.6556, -87.9806], "vivero-forestal", "Miles de plántulas nativas en macetas para reforestar el predio y la región."],
+    ["Biodigestor + energía", [18.6636, -87.9776], "biodigestor-energia", "Domo de biogás + paneles: los residuos orgánicos se vuelven energía y fertilizante."],
+    ["Captación de lluvia", [18.6656, -87.9766], "captacion-agua", "Cisterna circular de piedra con techo verde que cosecha la lluvia de las palapas."],
+    ["Patio de compostaje", [18.6567, -87.9792], "compostaje", "Pilas de composta en hileras bajo pérgola: todo residuo orgánico vuelve al suelo."],
+    ["Frutales y casa de campo", [18.6585, -87.982], "frutales-casa", "Huertos de cítricos y mango en retícula con la casa de palapa al centro."],
+    ["Acuicultura (condicionada)", [18.664, -87.98], "estanques-acuicola", "Estanques circulares elevados bajo malla sombra. Solo si la MIA lo permite."],
+    ["Aldea productiva oeste", [18.6556, -87.9887], "frutales-casa", "Vivienda rural + talleres de transformación de cosecha, al final del camino oeste."],
+    ["Embarcadero", [18.669, -88.0055], "embarcadero", "Muelle de pilotes con palapa en T y trajineras de colores."],
+    ["Cabañas de orilla", [18.661, -88.0], "cabanas-orilla", "Cabañas palafito con techo de palapa y piso de cristal sobre la laguna."],
+    ["Portal de acceso", [18.6693, -87.9763], "portal-acceso", "Arco maya contemporáneo de bloques color arena, con estacionamiento permeable."]
+  ];
+  PROY.forEach(function (p) {
+    const mk = L.circleMarker(p[1], { radius: 7, color: "#f4f0e6", weight: 2, fillColor: "#c9a93f", fillOpacity: 1 }).addTo(map);
+    mk.bindPopup('<img src="' + A + p[2] + '.jpg" loading="lazy" alt="' + p[0] + '"><strong>' + p[0] + "</strong><p>" + p[3] + "</p>" +
+      '<p style="margin-top:8px"><a href="galeria.html" style="color:#0e6e86;font-weight:600">Ver galería completa →</a></p>');
+  });
+
+  // fichas con imagen también para los puntos del CAV ya dibujados
+  pieces.concat(places).forEach(function (item) {
+    if (!item.center) return;
+    const img = item.frame ? item.frame : A + ({ orquideas: "santuario-orquideas", selva: "huerta-agrovoltaica", cabanas: "cabanas-orilla", invernadero: "invernadero-orquidario", muelle: "embarcadero" }[item.id] || "vista-aerea-predio") + ".jpg";
+    L.circleMarker(item.center, { radius: 6, color: "#f4f0e6", weight: 2, fillColor: item.group === "agua" ? "#0e6e86" : item.group === "firme" ? "#8d5a2b" : "#1e6b45", fillOpacity: 1 })
+      .addTo(map)
+      .bindPopup('<img src="' + img + '" loading="lazy" alt="' + item.title + '"><strong>' + item.title + "</strong><p>" + item.where + "</p>");
+  });
+})();
 </script>
 </body>
 </html>
