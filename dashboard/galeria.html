@@ -130,8 +130,9 @@ const MAQ=[['nucleo-cav','Núcleo CAV sobre la colina'],['orilla','Cabañas pala
   ['campo','Huerto orgánico con agrovoltaica'],['comunidad','Comunidad autosustentable'],['predio-amplio','La reserva completa']];
 MAQ.forEach(([n,t])=>{const i=new Image();i.src=`assets/masterplan/${n}.jpg`;i.alt=t;i.loading='lazy';
   document.getElementById('g-maqueta').appendChild(i);});
-const AUTO=['vista-aerea-predio','portal-acceso','santuario-orquideas','invernadero-orquidario',
-  'huerta-agrovoltaica','frutales-casa','apiario','estanques-acuicola','cabanas-orilla','embarcadero',
+const AUTO=['vista-comunidad','vista-aerea-predio','portal-acceso','santuario-orquideas','invernadero-orquidario',
+  'huerta-agrovoltaica','frutales-casa','apiario','meliponario','estanques-acuicola','acuaponia',
+  'cabanas-orilla','embarcadero','aldea-productiva','talleres-rurales','mercado-cosecha',
   'milpa-maya','gallinero-movil','compostaje','biodigestor-energia','captacion-agua',
   'vivero-forestal','cocina-comunal','aula-selva'];
 AUTO.forEach(n=>{const i=new Image();i.src=`assets/autosustentable/${n}.jpg`;

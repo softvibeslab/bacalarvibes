@@ -39,6 +39,13 @@ RENDERS = {
     "vivero-forestal": "native tree nursery: thousands of small green seedlings in black pots arranged in neat rows on the ground, low hoop tunnels covered with white shade cloth fabric, workers potting young trees, dirt paths between beds, irrigation misters spraying, dense jungle behind, aerial view",
     "cocina-comunal": "open-air community kitchen and long dining hall under a grand palapa thatch roof, wood-fired clay comal ovens, long wooden tables, families sharing food, string lights, dusk warm light",
     "aula-selva": "open-air jungle classroom: circular wooden deck with palapa roof, children sitting in circle with a teacher, blackboard, surrounded by tall trees and hanging gardens, soft filtered light",
+    # —— comunidad autosustentable como proyecto principal ——
+    "vista-comunidad": "wide aerial view of a thriving self-sufficient farming community in the jungle: traditional corn milpa fields in strips, fruit orchards in rows, vegetable beds under solar pergolas, palapa-roof communal buildings around a sandy plaza, a turquoise irrigation channel, sandy paths connecting everything, golden hour",
+    "aldea-productiva": "aerial view of a small rural eco-village: sand-colored farmhouses with palapa thatch roofs arranged around a sandy central plaza, vegetable gardens between the houses, workshop sheds, fruit trees, laundry lines, free-range chickens, dense jungle surrounding the clearing",
+    "talleres-rurales": "open-air rural craft workshop under a grand palapa roof: carpentry benches with people building furniture, women processing harvest into preserves, tools hanging on wooden walls, sawdust in warm light, jungle visible behind",
+    "acuaponia": "aquaponics system in a rustic wooden greenhouse: large round fish tanks connected by pipes to raised hydroponic vegetable beds with lettuce and herbs, clear recirculating water, at the jungle edge, three-quarter aerial view",
+    "meliponario": "traditional mayan meliponary of stingless bees: horizontal hollow log hives (jobones) stacked on wooden A-frame racks under a thatch shelter, flowering bushes and orchids around, a beekeeper in huipil tending the hives, soft morning light",
+    "mercado-cosecha": "open-air farmers market under a long palapa roof: wooden stalls piled with tropical fruit, honey jars, chili, corn and vegetables, people trading, colorful mexican textiles, warm morning light, slight aerial view",
 }
 
 BASE = pathlib.Path(__file__).parent

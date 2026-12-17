@@ -118,6 +118,7 @@
   .tag.agua { background: var(--water-wash); color: var(--water); }
   .tag.no { background: rgba(122, 62, 62, 0.12); color: var(--no); }
   .tag.orilla, .tag.selva { background: var(--reed-wash); color: var(--reed); }
+  .tag.agro { background: rgba(176, 141, 47, 0.16); color: #8a6d1f; }
   .place {
     width: 100%;
     text-align: left;
@@ -254,9 +255,10 @@
   <div class="clip-head">
     <p class="eyebrow">Proyección sobre el terreno</p>
     <h1>Sobre las hectáreas</h1>
-    <p class="lede">Nada va a suelo urbano. Cada render se acomoda dentro de las 783 hectáreas de Calderas, en la franja donde el monte lo aguanta.</p>
+    <p class="lede">Dos grandes proyectos en las 783 hectáreas de Calderas: la Comunidad Autosustentable, que produce comida, energía y agua tierra adentro, y el Cultural Artistic Village en la franja firme. Nada va a suelo urbano.</p>
     <div class="chips" role="group" aria-label="Filtrar capas">
       <button class="chip" type="button" data-filter="todo" aria-pressed="true">Todo</button>
+      <button class="chip" type="button" data-filter="agro" aria-pressed="false">Comunidad</button>
       <button class="chip" type="button" data-filter="orilla" aria-pressed="false">Orilla</button>
       <button class="chip" type="button" data-filter="selva" aria-pressed="false">Selva</button>
       <button class="chip" type="button" data-filter="firme" aria-pressed="false">Tierra firme</button>
@@ -370,6 +372,7 @@ const places = [
     group: "orilla",
     title: "Santuario de orquídeas",
     where: "Primeras hectáreas, pegadas al agua",
+    frame: "assets/autosustentable/santuario-orquideas.jpg",
     center: [18.670, -87.9986],
     zoom: 14,
     text: "Las hectáreas de la orilla se dejan como están. Aquí viven las orquídeas que ya crecieron. Una pasarela elevada solo si no hay otro paso. Sin torre y sin desmonte."
@@ -379,6 +382,7 @@ const places = [
     group: "selva",
     title: "Huerta, abejas y frutales",
     where: "Hectáreas de selva, en claros",
+    frame: "assets/autosustentable/apiario.jpg",
     center: [18.666, -87.9932],
     zoom: 15,
     text: "La franja de en medio es selva. Las abejas y la huerta entran en claros que ya existan. Los frutales se siembran entre los árboles, por manchones, no como un tablón abierto."
@@ -388,6 +392,7 @@ const places = [
     group: "firme",
     title: "Cabañas, taller y residencia",
     where: "Sur del núcleo seco",
+    frame: "assets/autosustentable/cabanas-orilla.jpg",
     center: [18.659, -87.9868],
     zoom: 15,
     text: "Al sur de la torre, todavía en tierra firme, van pocas cabañas, el taller y la residencia. Quedan separadas del claro principal para no volver esto una ciudad."
@@ -397,6 +402,7 @@ const places = [
     group: "selva",
     title: "Invernadero de orquídeas",
     where: "Claro junto a la franja de la orilla",
+    frame: "assets/autosustentable/invernadero-orquidario.jpg",
     center: [18.6712, -87.995],
     zoom: 15,
     text: "La cúpula geodésica del 30 de noviembre aterriza aquí como invernadero: propagación de orquídeas con registro UMA y jardín que se visita. Lo del perfume empieza en esta mesa de cultivo, no cortando flores del santuario."
@@ -406,9 +412,110 @@ const places = [
     group: "agua",
     title: "Muelle y terraza del atardecer",
     where: "Borde seco, frente a la bahía",
+    frame: "assets/autosustentable/embarcadero.jpg",
     center: [18.669, -88.0055],
     zoom: 15,
     text: "La marina del 9 de diciembre reducida a su parte útil: un muelle de madera sobre pilotes donde atracan trajineras y lanchas que llegan de Calderitas y Chetumal, y una terraza para comer viendo el agua. Concesión de zona federal y manifiesto de impacto antes de clavar el primer pilote."
+  }
+];
+
+const AC = "assets/autosustentable/";
+const comunidad = [
+  {
+    id: "c-vista", group: "agro", title: "La comunidad completa",
+    where: "Corredor agrícola, tierra adentro",
+    frame: AC + "vista-comunidad.jpg", center: [18.6605, -87.981], zoom: 14,
+    text: "El otro gran proyecto de las 783 hectáreas: una comunidad autosustentable que produce su comida, su energía y su agua. Milpa, huertas agrovoltaicas, aldea productiva, cocina comunal, vivero y talleres, unidos por caminos de sascab y acequias de riego. Lo que aquí se cosecha alimenta al CAV."
+  },
+  {
+    id: "c-milpa", group: "agro", title: "Milpa maya",
+    where: "Parcelas del corredor sureste",
+    frame: AC + "milpa-maya.jpg", center: [18.663, -87.9786], zoom: 15,
+    text: "Maíz, frijol y calabaza sembrados juntos, como siempre se hizo en la península. La milpa es la base alimentaria de la comunidad y la escuela viva para quien visita el CAV."
+  },
+  {
+    id: "c-agrovolt", group: "agro", title: "Huerta agrovoltaica",
+    where: "Entre el núcleo CAV y la aldea",
+    frame: AC + "huerta-agrovoltaica.jpg", center: [18.666, -87.9845], zoom: 15,
+    text: "Camas de cultivo bajo pérgolas de paneles solares: el mismo suelo da comida y energía. Las hortalizas crecen a la sombra parcial de los paneles y el riego sale de las cisternas de lluvia."
+  },
+  {
+    id: "c-aldea", group: "agro", title: "Aldea productiva",
+    where: "Final del camino oeste",
+    frame: AC + "aldea-productiva.jpg", center: [18.6556, -87.9887], zoom: 15,
+    text: "Vivienda rural de palapa para las familias que trabajan el campo, con patios productivos, árboles frutales y la vida comunitaria alrededor del fogón."
+  },
+  {
+    id: "c-talleres", group: "agro", title: "Talleres rurales",
+    where: "Junto a la aldea oeste",
+    frame: AC + "talleres-rurales.jpg", center: [18.6563, -87.9874], zoom: 15,
+    text: "Donde la cosecha se transforma: miel envasada, conservas, chile seco, fibras y madera. Talleres de carpintería y oficios que dan trabajo todo el año, no solo en temporada."
+  },
+  {
+    id: "c-mercado", group: "agro", title: "Mercado de cosecha",
+    where: "Plaza agrícola, junto a la cocina",
+    frame: AC + "mercado-cosecha.jpg", center: [18.6605, -87.9808], zoom: 15,
+    text: "Puestos de madera y palapa donde la comunidad vende lo que produce: verdura, fruta, miel, huevo y conservas. El restaurante del CAV compra aquí primero."
+  },
+  {
+    id: "c-cocina", group: "agro", title: "Cocina comunal",
+    where: "Corazón social del campo",
+    frame: AC + "cocina-comunal.jpg", center: [18.6603, -87.9812], zoom: 15,
+    text: "Gran palapa con comales de leña, mesas largas y faroles. Aquí se cocina lo del día, se celebra la cosecha y se reciben los grupos que visitan la comunidad."
+  },
+  {
+    id: "c-melipona", group: "agro", title: "Meliponario",
+    where: "Entre flores del corredor",
+    frame: AC + "meliponario.jpg", center: [18.6612, -87.9772], zoom: 15,
+    text: "Jobones de troncos ahuecados con la abeja maya sin aguijón. Su miel medicinal es de los productos de mayor valor del proyecto y las abejas polinizan huertas y frutales."
+  },
+  {
+    id: "c-gallinas", group: "agro", title: "Gallineros móviles",
+    where: "Pastizal rotativo del sureste",
+    frame: AC + "gallinero-movil.jpg", center: [18.6595, -87.9775], zoom: 15,
+    text: "Gallineros sobre ruedas que rotan por el pastizal: huevo fresco, abono directo al suelo y pasto regenerado sin químicos."
+  },
+  {
+    id: "c-acuaponia", group: "agro", title: "Acuaponía (condicionada)",
+    where: "Estanques bajo malla sombra",
+    frame: AC + "acuaponia.jpg", center: [18.664, -87.98], zoom: 15,
+    text: "Estanques circulares elevados donde el agua de los peces riega y fertiliza las camas de hortalizas. Entra solo si la manifestación de impacto ambiental lo permite."
+  },
+  {
+    id: "c-vivero", group: "agro", title: "Vivero forestal",
+    where: "Sur del corredor agrícola",
+    frame: AC + "vivero-forestal.jpg", center: [18.6556, -87.9806], zoom: 15,
+    text: "Miles de plántulas nativas bajo malla sombra blanca: caoba, cedro, ramón y frutales criollos para reforestar el predio y surtir a la región."
+  },
+  {
+    id: "c-aula", group: "agro", title: "Aula en la selva",
+    where: "Entre los árboles, camino al vivero",
+    frame: AC + "aula-selva.jpg", center: [18.6577, -87.9833], zoom: 15,
+    text: "Plataforma circular de madera entre los árboles: escuela de agroecología a cielo abierto para los niños de la aldea y los visitantes del CAV."
+  },
+  {
+    id: "c-biodigestor", group: "agro", title: "Biodigestor y energía",
+    where: "Borde norte del corredor",
+    frame: AC + "biodigestor-energia.jpg", center: [18.6636, -87.9776], zoom: 15,
+    text: "Domo de biogás más paneles solares: los residuos orgánicos de cocina y gallineros se vuelven energía para cocinar y fertilizante líquido para las parcelas."
+  },
+  {
+    id: "c-agua", group: "agro", title: "Captación de lluvia",
+    where: "Punto alto del corredor",
+    frame: AC + "captacion-agua.jpg", center: [18.6656, -87.9766], zoom: 15,
+    text: "Cisterna circular de piedra con techo verde que cosecha la lluvia de las palapas. De aquí baja por gravedad el agua de riego de la zona agrícola."
+  },
+  {
+    id: "c-composta", group: "agro", title: "Patio de compostaje",
+    where: "Entre el aula y la milpa",
+    frame: AC + "compostaje.jpg", center: [18.6567, -87.9792], zoom: 15,
+    text: "Pilas de composta en hileras bajo pérgola: todo residuo orgánico del CAV y de la comunidad vuelve al suelo convertido en tierra fértil."
+  },
+  {
+    id: "c-frutales", group: "agro", title: "Frutales y casa de campo",
+    where: "Retícula sur, junto a la aldea",
+    frame: AC + "frutales-casa.jpg", center: [18.6585, -87.982], zoom: 15,
+    text: "Huertos de cítricos, mango y guanábana en retícula, con la casa de palapa al centro. La fruta va al mercado de cosecha y a la cocina del CAV."
   }
 ];
 
@@ -488,19 +595,24 @@ function card(item, kind) {
   return b;
 }
 function tagName(g) {
-  return { firme: "Tierra firme", agua: "El agua", no: "Sin sitio", selva: "Selva", orilla: "Orilla" }[g];
+  return { firme: "Tierra firme", agua: "El agua", no: "Sin sitio", selva: "Selva", orilla: "Orilla", agro: "Comunidad" }[g];
 }
 
+const hA = document.createElement("p");
+hA.className = "group-label";
+hA.textContent = "Comunidad Autosustentable · proyecto principal";
+list.appendChild(hA);
+comunidad.forEach(function (p) { list.appendChild(card(p, "scene")); });
 const hR = document.createElement("p");
 hR.className = "group-label";
-hR.textContent = "Renders del CAV";
+hR.textContent = "Cultural Artistic Village (CAV)";
 list.appendChild(hR);
 pieces.forEach(function (p) { list.appendChild(card(p, "scene")); });
 const hC = document.createElement("p");
 hC.className = "group-label";
 hC.textContent = "El resto de las hectáreas";
 list.appendChild(hC);
-places.forEach(function (p) { list.appendChild(card(p, "place")); });
+places.forEach(function (p) { list.appendChild(card(p, "scene")); });
 const note = document.createElement("p");
 note.className = "note";
 note.textContent = "Proyección de unas 783 hectáreas sobre la selva de Calderas, de la orilla hacia adentro: 4.3 km de frente y 1.8 km tierra adentro. No es el polígono de Guillermo. Las 170 hectáreas de playa y las 350 siguen sin coordenadas, así que no se dibujan. El satélite es World Imagery de Esri.";
@@ -623,7 +735,7 @@ document.querySelectorAll(".chip").forEach(function (chip) {
     ["Milpa maya", [18.663, -87.9786], "milpa-maya", "Maíz, frijol y calabaza sembrados juntos, como siempre se hizo. La milpa alimenta a la comunidad."],
     ["Gallineros móviles", [18.6595, -87.9775], "gallinero-movil", "Gallineros sobre ruedas en pastizal rotativo: huevo, abono y suelo regenerado."],
     ["Huerta agrovoltaica", [18.666, -87.9845], "huerta-agrovoltaica", "Camas de cultivo bajo pérgolas de paneles solares: comida y energía del mismo suelo."],
-    ["Apiario de melipona", [18.6612, -87.9772], "apiario", "Miel medicinal de la abeja maya sin aguijón, junto a las flores del corredor."],
+    ["Apiario de melipona", [18.6612, -87.9772], "meliponario", "Miel medicinal de la abeja maya sin aguijón, junto a las flores del corredor."],
     ["Cocina comunal", [18.6605, -87.9808], "cocina-comunal", "Gran palapa con comales de leña, mesas largas y faroles: el corazón social del campo."],
     ["Aula en la selva", [18.6577, -87.9833], "aula-selva", "Plataforma circular de madera entre los árboles: escuela de agroecología a cielo abierto."],
     ["Vivero forestal", [18.6556, -87.9806], "vivero-forestal", "Miles de plántulas nativas en macetas para reforestar el predio y la región."],
@@ -631,10 +743,12 @@ document.querySelectorAll(".chip").forEach(function (chip) {
     ["Captación de lluvia", [18.6656, -87.9766], "captacion-agua", "Cisterna circular de piedra con techo verde que cosecha la lluvia de las palapas."],
     ["Patio de compostaje", [18.6567, -87.9792], "compostaje", "Pilas de composta en hileras bajo pérgola: todo residuo orgánico vuelve al suelo."],
     ["Frutales y casa de campo", [18.6585, -87.982], "frutales-casa", "Huertos de cítricos y mango en retícula con la casa de palapa al centro."],
-    ["Acuicultura (condicionada)", [18.664, -87.98], "estanques-acuicola", "Estanques circulares elevados bajo malla sombra. Solo si la MIA lo permite."],
-    ["Aldea productiva oeste", [18.6556, -87.9887], "frutales-casa", "Vivienda rural + talleres de transformación de cosecha, al final del camino oeste."],
+    ["Acuicultura (condicionada)", [18.664, -87.98], "acuaponia", "Estanques circulares elevados bajo malla sombra. Solo si la MIA lo permite."],
+    ["Aldea productiva oeste", [18.6556, -87.9887], "aldea-productiva", "Vivienda rural + talleres de transformación de cosecha, al final del camino oeste."],
     ["Embarcadero", [18.669, -88.0055], "embarcadero", "Muelle de pilotes con palapa en T y trajineras de colores."],
     ["Cabañas de orilla", [18.661, -88.0], "cabanas-orilla", "Cabañas palafito con techo de palapa y piso de cristal sobre la laguna."],
+    ["Talleres rurales", [18.6563, -87.9874], "talleres-rurales", "Carpintería, herrería y transformación de cosecha: trabajo todo el año junto a la aldea."],
+    ["Mercado de cosecha", [18.6608, -87.9805], "mercado-cosecha", "Puestos de madera y palapa donde la comunidad vende lo que produce."],
     ["Portal de acceso", [18.6693, -87.9763], "portal-acceso", "Arco maya contemporáneo de bloques color arena, con estacionamiento permeable."]
   ];
   PROY.forEach(function (p) {

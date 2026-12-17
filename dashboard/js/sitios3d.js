@@ -170,13 +170,13 @@
     'atrio': { img: F + 'atrio.jpg', desc: 'Atrio circular con óculo de cristal y balcones llenos de plantas — la vida interior del CAV.' },
     'aldea': { img: F + 'plaza.jpg', desc: 'Domos-taller de la residencia de artistas, repartidos en un claro del monte.' },
     'estanques': { img: A + 'estanques-acuicola.jpg', desc: 'Estanques circulares elevados de acuicultura bajo malla sombra. Condicionado a la MIA.' },
-    'estanques2': { img: A + 'estanques-acuicola.jpg', desc: 'Módulo de acuaponía del sector oeste: peces + hortalizas en circuito cerrado. Condicionado a la MIA.' },
+    'estanques2': { img: A + 'acuaponia.jpg', desc: 'Módulo de acuaponía del sector oeste: peces + hortalizas en circuito cerrado. Condicionado a la MIA.' },
     'agrovoltaica2': { img: A + 'huerta-agrovoltaica.jpg', desc: 'Segunda huerta agrovoltaica del corredor: más alimento y más energía limpia.' },
     'agrovoltaica3': { img: A + 'huerta-agrovoltaica.jpg', desc: 'Tercera huerta agrovoltaica, la del sector oeste.' },
     'aldea-agricola': { img: A + 'frutales-casa.jpg', desc: 'Casas de los agricultores residentes entre los huertos que trabajan.' },
-    'aldea2': { img: A + 'frutales-casa.jpg', desc: 'Aldea productiva oeste: vivienda rural + talleres de transformación de cosecha.' },
-    'colmenas2': { img: A + 'apiario.jpg', desc: 'Apiario de abeja melipona, la abeja maya sin aguijón. Miel medicinal de selva.' },
-    'colmenas3': { img: A + 'apiario.jpg', desc: 'Tercer apiario, junto a las flores del sector oeste.' },
+    'aldea2': { img: A + 'aldea-productiva.jpg', desc: 'Aldea productiva oeste: vivienda rural + talleres de transformación de cosecha.' },
+    'colmenas2': { img: A + 'meliponario.jpg', desc: 'Apiario de abeja melipona, la abeja maya sin aguijón. Miel medicinal de selva.' },
+    'colmenas3': { img: A + 'meliponario.jpg', desc: 'Tercer apiario, junto a las flores del sector oeste.' },
     'vivero': { img: A + 'vivero-forestal.jpg', desc: 'Miles de plántulas nativas en macetas para reforestar el predio y la región.' },
     'cocina-comunal': { img: A + 'cocina-comunal.jpg', desc: 'Gran palapa con comales de leña, mesas largas y faroles: el corazón social del campo.' },
     'aula-selva': { img: A + 'aula-selva.jpg', desc: 'Plataforma circular de madera entre los árboles: escuela de agroecología a cielo abierto.' },
@@ -185,8 +185,8 @@
     'gallineros': { img: A + 'gallinero-movil.jpg', desc: 'Gallineros sobre ruedas en pastizal rotativo: huevo, abono y suelo regenerado.' },
     'milpa': { img: A + 'milpa-maya.jpg', desc: 'Maíz, frijol y calabaza sembrados juntos, como siempre se hizo. La milpa alimenta a la comunidad.' },
     'compostaje': { img: A + 'compostaje.jpg', desc: 'Pilas de composta en hileras bajo pérgola: todo residuo orgánico vuelve al suelo.' },
-    'cabana-talleres': { img: A + 'cocina-comunal.jpg', desc: 'Talleres rurales: carpintería, herrería y transformación de alimentos.' },
-    'hortalizas-portal': { img: A + 'huerta-agrovoltaica.jpg', desc: 'Hortalizas de ciclo corto junto al acceso: lo primero que ve el visitante es comida creciendo.' },
+    'cabana-talleres': { img: A + 'talleres-rurales.jpg', desc: 'Talleres rurales: carpintería, herrería y transformación de alimentos.' },
+    'hortalizas-portal': { img: A + 'mercado-cosecha.jpg', desc: 'Hortalizas de ciclo corto junto al acceso: lo primero que ve el visitante es comida creciendo.' },
   };
   window.BV_SITIOS = S;
   window.BV_RUTA_TRAJINERAS = RUTA;
