@@ -15,12 +15,12 @@ Notas acumuladas durante el análisis. Son contexto de trabajo, no hechos verifi
 - CAV = **Cultural Artistic Village**: campus-ciudad cultural (Torre de Babel de 7 artes, canales, hoteles), artista ancla Zoran Matic Mata. Material generado con Gemini/NotebookLM; menciona Rothschild + GLLF sin respaldo documental. El plan maestro asume 100 ha en Tulum.
 - `CAV_demos/` y `Autosustentabl/` son copias de adjuntos del chat de WhatsApp "Proyecto".
 - Deck de Softvibes/AgenticOS para "Sr. Guillermo Prieto": Bacalar 500 ha (santuario cultural, 80 % intocable) + Playa del Carmen 100 ha.
-- Predio descrito por Guillermo en el chat: 783 ha, fracciones de 170 y 350 ha, manglar con orquídeas, ~200 m de playa; referencias Mahahual, Xcalak, Calderitas, bahía de Chetumal. Prometió coordenadas.
+- Predio descrito por Guillermo en el chat: 783 ha; además menciona 170 ha con ~200 m de playa y otras 350 ha (los PDFs decían 150), sin confirmar si son parte de las 783 ha o predios aparte. Manglar con orquídeas; referencias Mahahual, Xcalak, Calderitas, bahía de Chetumal. Prometió coordenadas.
 - Audio del 6 dic: terreno "Othón P. Blanco, Mahahual, adelante de Xcalak, enfrente de Candelitas" (≈ Calderitas) → muy probablemente zona Calderas (sin confirmar).
-- Ningún archivo trae polígono ni coordenadas. Transcripciones en `meets/whatsapp-proyecto-transcripciones.md` y `meets/whatsapp-proyecto-resumen.md`.
+- Ningún archivo trae el polígono ni coordenadas exactas del predio; solo hay referencias aproximadas. Transcripciones en `meets/whatsapp-proyecto-transcripciones.md` y `meets/whatsapp-proyecto-resumen.md`.
 - Hipótesis: "Bacalar 500 ha" del deck podría ser este mismo terreno (vestigios mayas ~ Dos Hermanas).
 
 ## Plan y ruta (v1, 10 dic 2026)
 
-- Propuesta "dos orillas": santuario + comunidad autosustentable en Calderas; CAV grande en Calderitas/Chetumal fuera del ANP. Hipótesis B: predio en el lado Caribe (Río Huach, PN Arrecifes de Xcalak).
+- Propuesta "dos orillas", sujeta al polígono, la zonificación y los permisos: santuario + comunidad autosustentable de bajo impacto en Calderas; CAV grande en un predio de Calderitas/Chetumal que quede fuera del ANP (verificar el límite con el polígono). Hipótesis B: predio en el lado Caribe (Río Huach, PN Arrecifes de Xcalak).
 - Ranking de sitio para el CAV: 1) corredor Chetumal–Calderitas, 2) Huay-Pix / Xul-Há / Laguna Milagros, 3) periferia de Bacalar (riesgo social/legal), 4) Laguna Guerrero. Calderas solo para un "CAV semilla".

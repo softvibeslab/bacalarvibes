@@ -124,7 +124,7 @@ Seis videos de 10 s (copias de los del chat) con renders generados por IA: torre
 - **Tipo de proyecto:** son dos ideas superpuestas. (a) El CAV: ciudad‑campus cultural de lujo con torre de 7 artes, canales, hoteles y universidades. (b) Un proyecto de conservación y autosustentabilidad (orquídeas, huerta, apiario, acuicultura, cabañas) sobre un predio real de 783 ha. El deck de Softvibes intenta unirlos como "Bacalar 500 ha".
 - **Ubicación:** el predio de 783 ha está referido a Mahahual, Xcalak, Calderitas y la bahía de Chetumal, en Othón P. Blanco. Es consistente con Calderas de Barlovento y con la Reserva Santuario del Manatí. La etiqueta "Bacalar" en el deck parece genérica (región sur), no el pueblo de Bacalar.
 - **Polígono:** **no existe en la carpeta.** Ningún archivo trae coordenadas, KML, plano ni escritura.
-- **Superficie:** hay cuatro cifras sin conciliar: 783 ha (predio reportado), 500 ha (Bacalar en el deck), 170 + 150 ha (fracciones), 100 ha (sitio del plan maestro CAV).
+- **Superficie:** hay cuatro cifras sin conciliar: 783 ha (predio reportado), 500 ha (Bacalar en el deck), 170 + 150 ha (PDF) o 170 + 350 ha (audio de Guillermo), 100 ha (sitio del plan maestro CAV).
 
 ## Alertas para tomar en serio
 
@@ -134,7 +134,6 @@ Seis videos de 10 s (copias de los del chat) con renders generados por IA: torre
 
 ## Limitaciones de este análisis
 
--
 - Los videos se revisaron por fotogramas, no se escuchó su audio.
 - No se modificó ningún archivo de la carpeta.
 - No transcribí los audios por mi cuenta. Usé tus transcripciones; el podcast `Riviera_Maya_financia_tecnología_en_África.m4a` sigue sin transcribir.

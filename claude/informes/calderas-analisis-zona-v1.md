@@ -110,4 +110,4 @@ Un predio en Calderas debería valer bastante menos que la costa caribeña: sin 
 - [Obras Seop 2027 en Chetumal y Calderitas – Ruptura 360](https://ruptura360.mx/el-estado/seop-obras-en-chetumal-calderitas/)
 - [Viviendas del Bienestar en Chetumal y Calderitas – Por Esto](https://www.poresto.com/quintana-roo/chetumal/2026/8/29/construiran-2-mil-viviendas-del-bienestar-en-chetumal-y-calderitas.html)
 - [El Cocal (Othón P. Blanco) – PueblosAmerica](https://mexico.pueblosamerica.com/i/el-cocal-20/)
-- [Calderitas población 2020 – CityPopulation](https://www.citypopulation.de/en/mexico/quintanaroo/oth%EF%BF%BD%EF%BF%BDn_p_blanco/230040016__calderitas/)
+- [Calderitas población 2020 – CityPopulation](https://www.citypopulation.de/en/mexico/quintanaroo/oth%C3%B3n_p_blanco/230040016__calderitas/)
