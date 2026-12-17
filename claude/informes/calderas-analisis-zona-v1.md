@@ -60,9 +60,9 @@ Un solo predio continuo de 500 ha no puede abarcar las dos orillas, porque las s
 ## 4. Protecciones ambientales
 
 - **Reserva Estatal Santuario del Manatí – Bahía de Chetumal:** decretada en 1996, recategorizada en 2008; programa de manejo publicado el 4 jun 2008. Zonas núcleo con selva mediana y manglar.
-- **Manglar:** protegido por la NOM-059 y la Ley General de Vida Silvestre (art. 60 TER). Rellenar o talar manglar es prácticamente imposible de autorizar y es delito ambiental.
-- **Zona federal (ZOFEMAT):** los 20 m desde la línea de la bahía son federales; se necesita concesión.
-- Cualquier obra requiere **MIA** (estatal y/o federal) y ajustarse a la zonificación del programa de manejo y al ordenamiento ecológico vigente (POEL Costa Maya / Othón P. Blanco). **Pendiente:** revisar la UGA y la zona del programa de manejo que tocan el predio exacto.
+- **Manglar:** protegido por el art. 60 TER de la Ley General de Vida Silvestre y la NOM-022-SEMARNAT-2003 (humedales costeros en zonas de manglar); las especies de mangle además están listadas en la NOM-059. Remover, rellenar o afectar manglar está prohibido salvo excepciones muy acotadas, y hacerlo sin autorización puede constituir delito ambiental.
+- **Zona federal (ZOFEMAT):** la franja de 20 m contigua a la bahía, medida desde la línea de pleamar, es federal. Hay que verificar el deslinde oficial; ocupar o usar esa franja (por ejemplo, con un muelle) requiere concesión.
+- Cada obra debe revisarse contra el art. 28 de la LGEEPA y la ley ambiental de Quintana Roo para saber si requiere **MIA** federal (Semarnat) o estatal; en zona costera y dentro de un ANP casi siempre la requiere. Además debe ajustarse a la zonificación del programa de manejo y al ordenamiento ecológico vigente (POEL Costa Maya / Othón P. Blanco). **Pendiente:** revisar la UGA y la zona del programa de manejo que tocan el predio exacto.
 
 ## 5. Servicios
 

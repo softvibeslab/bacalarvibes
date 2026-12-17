@@ -23,7 +23,7 @@ Dec 10, 2026 · @AgenticOS · Versión 1. **Todas las ubicaciones son provisiona
 | Tierra | Muy probablemente ejidal | Por confirmar |
 | Acceso | Brecha desde la carretera Mahahual–Xcalak, o lancha desde Calderitas | Carretera costera Mahahual–Xcalak |
 
-También es posible que sean **dos predios distintos**: las 783 ha en la bahía y el de 170 ha con playa en el Caribe. **En cualquiera de los dos casos el terreno está en un área protegida**, así que el plan siguiente funciona para ambos. Lo que cambia es la autoridad: SEMA Quintana Roo en la hipótesis A y Conanp en la B.
+También es posible que sean **dos predios distintos**: las 783 ha en la bahía y el de 170 ha con playa en el Caribe. **En cualquiera de los dos casos el terreno está en un área protegida**, así que el plan siguiente funciona para ambos. Lo que cambia es quien administra el área protegida: SEMA Quintana Roo en la hipótesis A y Conanp en la B. Los permisos van aparte y dependen de cada obra: la MIA puede ser federal (Semarnat) o estatal, el cambio de uso de suelo forestal es de Semarnat, la zona federal de la bahía o la playa (ZOFEMAT) se concesiona ante Semarnat y la licencia de construcción es municipal.
 
 **Lo que no sabemos y lo cambia todo:** si la tierra es propiedad privada con escritura o derechos ejidales; qué zona del programa de manejo cae sobre cada parte del predio; y cuánto se inunda realmente. Imagen satelital y el huracán Dean (2007) sugieren zonas inundables, aunque Guillermo dice que no las hay.
 
@@ -96,7 +96,7 @@ Los renders mezclan fondos de montaña y de mar, así que son conceptuales y no 
 ## Ruta física de acceso
 
 - **Carga y operación: por tierra**, desde la carretera Cafetal–Mahahual o Mahahual–Xcalak y por la brecha que ya exista. Mejorarla sin abrir camino nuevo en el manglar. Ese tramo costero sufre por el oleaje, así que conviene tener una ruta alterna.
-- **Visitantes y CAV: por agua**, desde un muelle en Calderitas hasta un muelle ligero de pilotes en un punto de llegada que ya se use (15 a 20 km, por confirmar). Sin dragado.
+- **Visitantes y CAV: por agua**, desde un muelle en Calderitas hasta un muelle ligero de pilotes en un punto de llegada que ya se use (15 a 20 km, por confirmar). Sin dragado. Antes de comprometer los muelles o un servicio regular de lanchas hacen falta, además de la MIA, la concesión de ZOFEMAT en cada orilla y los permisos marítimos y de navegación para las embarcaciones (autoridad marítima / Capitanía de Puerto, por confirmar).
 - **Dentro del predio:** pasarelas elevadas a través del manglar hasta tierra firme, en un solo trazo elegido después del recorrido con el especialista en humedales.
 
 ## Plan por fases
@@ -110,7 +110,9 @@ Los renders mezclan fondos de montaña y de mar, así que son conceptuales y no 
 - Organización: nombrar un coordinador y definir quién aporta qué. Guillermo aporta la tierra, Zoran el arte y el diseño, Roger y Softvibes la tecnología y la captación, y Chris la planeación. Elegir el vehículo legal (por ejemplo, un fideicomiso o una sociedad con aportación de tierra).
 - **Puerta de decisión:** título limpio, zonificación compatible y un acceso viable. Si algo falla, se ajusta el alcance antes de gastar más.
 
-### Fase 1. Piloto sin obra (meses 3 a 12)
+### Fase 1. Piloto sin obra, con autorización (meses 3 a 12)
+
+"Sin obra" no significa sin permiso. Dentro del área protegida, el apiario, la huerta, la colecta y propagación de orquídeas, las residencias y las visitas pueden necesitar autorización de la autoridad de la reserva (y, para colecta de flora, permiso de Semarnat). Cada actividad de campo arranca solo con esa autorización por escrito; mientras llega, esta fase se limita a estudios y monitoreo autorizados.
 
 - Apiario con pocas colmenas y meliponario.
 - Huerta en una parcela ya abierta.
