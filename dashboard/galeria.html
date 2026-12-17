@@ -130,11 +130,15 @@ const MAQ=[['nucleo-cav','Núcleo CAV sobre la colina'],['orilla','Cabañas pala
   ['campo','Huerto orgánico con agrovoltaica'],['comunidad','Comunidad autosustentable'],['predio-amplio','La reserva completa']];
 MAQ.forEach(([n,t])=>{const i=new Image();i.src=`assets/masterplan/${n}.jpg`;i.alt=t;i.loading='lazy';
   document.getElementById('g-maqueta').appendChild(i);});
-const AUTO=['vista-comunidad','vista-aerea-predio','portal-acceso','santuario-orquideas','invernadero-orquidario',
-  'huerta-agrovoltaica','frutales-casa','apiario','meliponario','estanques-acuicola','acuaponia',
-  'cabanas-orilla','embarcadero','aldea-productiva','talleres-rurales','mercado-cosecha',
-  'milpa-maya','gallinero-movil','compostaje','biodigestor-energia','captacion-agua',
-  'vivero-forestal','cocina-comunal','aula-selva'];
+const AUTO=['vista-comunidad','vista-comunidad-2','vista-aerea-predio','portal-acceso',
+  'santuario-orquideas','santuario-orquideas-2','invernadero-orquidario','invernadero-orquidario-2',
+  'huerta-agrovoltaica','huerta-agrovoltaica-2','frutales-casa','apiario','meliponario','meliponario-2',
+  'estanques-acuicola','acuaponia','acuaponia-2',
+  'cabanas-orilla','cabanas-orilla-2','embarcadero','embarcadero-2',
+  'aldea-productiva','aldea-productiva-2','talleres-rurales','talleres-rurales-2',
+  'mercado-cosecha','mercado-cosecha-2','milpa-maya','milpa-maya-2','gallinero-movil',
+  'compostaje','biodigestor-energia','captacion-agua',
+  'vivero-forestal','cocina-comunal','cocina-comunal-2','aula-selva'];
 AUTO.forEach(n=>{const i=new Image();i.src=`assets/autosustentable/${n}.jpg`;
   i.alt=n.replace(/-/g,' ');i.loading='lazy';document.getElementById('g-auto').appendChild(i);});
 

@@ -1,0 +1,14 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e)));
+await page.goto("file:///Users/rogergv/Documents/SoftvibesLab/BacalarVibes/dashboard/index.html", { waitUntil: "networkidle" });
+await page.waitForTimeout(1500);
+await page.locator(".scene").nth(7).click();
+await page.waitForTimeout(1500);
+await page.screenshot({ path: "/tmp/qc-mobile-detail.png" });
+await page.locator("#d-close").click();
+await page.waitForTimeout(400);
+console.log(JSON.stringify({ errors, closed: await page.locator("#detail.show").count() === 0 }));
+await browser.close();
