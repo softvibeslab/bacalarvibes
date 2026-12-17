@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1500,height:860}});
+p.on('console', m => { if (m.type()==='error') console.log('ERR:', m.text().slice(0,200)); });
+p.on('pageerror', e => console.log('PAGEERR:', String(e).slice(0,300)));
+await p.goto('file:///Users/rogergv/Documents/SoftvibesLab/BacalarVibes/dashboard/vista3d.html');
+await p.waitForTimeout(9000);
+await p.screenshot({ path: '/tmp/v3d-predio.png' });
+await p.click('[data-go="nucleo"]'); await p.waitForTimeout(4500);
+await p.screenshot({ path: '/tmp/v3d-nucleo.png' });
+await b.close(); console.log('ok');

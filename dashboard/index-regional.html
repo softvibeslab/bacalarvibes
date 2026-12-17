@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CAV · Plan maestro del predio — todo lo de los videos, mapeado</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --bg:#0e1420; --panel:#171f2e; --panel2:#1e2940; --line:#2a3650;
+    --text:#e8edf6; --muted:#9aa7bd;
+    --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --hyp:#38bdf8; --cav:#f472b6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  header h1{font-size:17px;font-weight:650;letter-spacing:.2px}
+  header .sub{font-size:12.5px;color:var(--muted)}
+  .disclaimer{margin-left:auto;font-size:11.5px;color:#0e1420;background:var(--warn);padding:3px 10px;border-radius:20px;font-weight:600}
+  main{flex:1;display:flex;min-height:0}
+  aside{width:360px;min-width:320px;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:14px}
+  aside h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 0 8px}
+  aside h2:first-child{margin-top:0}
+  .intro{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:10px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+  .card img{width:100%;height:105px;object-fit:cover;display:block;cursor:pointer}
+  .card .body{padding:9px 11px}
+  .card .vid{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+  .card .name{font-size:13.5px;font-weight:600;margin-bottom:6px}
+  .el{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:1.4;padding:3px 0;border-top:1px solid var(--line);cursor:pointer}
+  .el:hover{color:#fff}
+  .el .st{flex:none;font-weight:800;width:14px}
+  .el .st.ok{color:var(--ok)} .el .st.warn{color:var(--warn)} .el .st.bad{color:var(--bad)} .el .st.cav{color:var(--cav)}
+  .el .to{color:var(--muted)}
+  .leg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);margin:4px 0}
+  .sw{width:16px;height:12px;border-radius:3px;flex:none}
+  #map{flex:1;min-width:0}
+  footer{padding:7px 20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel2);color:var(--text);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+  .leaflet-popup-content{margin:10px 12px;font-size:12.5px;line-height:1.5}
+  .leaflet-popup-content b{font-size:13px}
+  .leaflet-popup-content img{width:220px;border-radius:6px;margin-top:6px;display:block}
+  .zlabel{background:transparent;border:none;box-shadow:none;color:#fff;font-weight:700;font-size:11px;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
+  .leaflet-container{background:#05080d;font-family:inherit}
+  .leaflet-control-layers{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  .leaflet-control-layers label{font-size:12px}
+  .leaflet-bar a{background:var(--panel2);color:var(--text);border-bottom:1px solid var(--line)}
+  /* --- Vista 3D --- */
+  #btn3d,#btngal{border:1px solid #38bdf8;background:linear-gradient(180deg,#123447,#0d2534);
+    color:#aee4ff;border-radius:9px;padding:7px 15px;font:650 13px/1 inherit;cursor:pointer;
+    transition:all .18s;box-shadow:0 2px 10px rgba(56,189,248,.18)}
+  #btngal{margin-left:auto}
+  #btn3d:hover,#btngal:hover{background:#38bdf8;color:#07222e}
+  #ov3d{position:fixed;inset:0;z-index:4000;background:#05080d;display:none}
+  #ov3d.on{display:block}
+  #ov3d iframe{width:100%;height:100%;border:0}
+  #ov3d .cerrar{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;
+    border:1px solid #38bdf8;background:rgba(13,18,24,.9);color:#aee4ff;border-radius:9px;
+    padding:8px 18px;font:650 13px/1 inherit;cursor:pointer;backdrop-filter:blur(8px)}
+  #ov3d .cerrar:hover{background:#38bdf8;color:#07222e}
+  /* --- móviles y tablets --- */
+  @media (max-width:900px){
+    header{padding:10px 12px;gap:6px 10px}
+    header h1{font-size:14.5px}
+    header .sub{display:none}
+    .disclaimer{margin-left:0;order:4;font-size:10.5px}
+    #btngal{margin-left:0}
+    #btn3d,#btngal{padding:6px 11px;font-size:12px}
+    main{flex-direction:column}
+    #map{order:1;flex:1;min-height:52vh}
+    aside{order:2;width:100%;min-width:0;max-height:42vh;border-right:none;border-top:1px solid var(--line);
+      padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+    footer{display:none}
+    .leaflet-popup-content img{width:min(220px,62vw)}
+  }
+  @media (max-width:520px){
+    .card img{height:88px}
+    #map{min-height:48vh}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>CAV · Plan maestro del predio (~783 ha)</h1>
+  <span class="sub">Cada elemento de los 6 videos de CAV_demos, mapeado dentro de las hectáreas</span>
+  <span class="disclaimer">⚠ Polígonos ilustrativos — pendientes las coordenadas reales de Guillermo</span>
+  <button id="btngal" title="Frames de los videos CAV, fotos del masterplan y renders">🖼 Galería</button>
+  <button id="btn3d" title="Maqueta 3D del proyecto sobre el satélite">🌐 Vista 3D</button>
+</header>
+<main>
+<aside>
+  <h2>Cómo leer esto</h2>
+  <p class="intro">Cada tarjeta es <b>un video del grupo</b>; debajo, la lista de lo que aparece en ese video y <b>dónde queda en el predio</b> su versión adaptada. Clic en cualquier renglón para volar a su sitio en el mapa. ✓ viable ya · ⚠ con MIA/etapas · ✕ sin sitio aquí · ★ pieza del núcleo CAV.</p>
+
+  <h2>Video 1 · 28 nov 00:51 — El distrito del Zigurat</h2>
+  <div class="card">
+    <img src="assets/demo1.jpg" alt="Distrito del zigurat" data-fly="18.6712,-87.9878,16">
+    <div class="body">
+      <div class="el" data-fly="18.6712,-87.9878,17"><span class="st cav">★</span><span>Zigurat «Academia de los 7 Artes» <span class="to">→ zigurat bajo de sargablock, 3–4 niveles, punto firme más alto</span></span></div>
+      <div class="el" data-fly="18.672,-87.9902,17"><span class="st cav">★</span><span>Academias y galerías orgánicas con techos solares <span class="to">→ academias-taller de 1–2 niveles al oeste del zigurat</span></span></div>
+      <div class="el" data-fly="18.6688,-87.9985,15"><span class="st bad">✕</span><span>Canales artificiales <span class="to">→ no se draga: el agua del proyecto es la laguna y el borde del manglar</span></span></div>
+      <div class="el" data-fly="18.668,-87.999,16"><span class="st warn">⚠</span><span>Puente atirantado <span class="to">→ pasarela elevada sobre pilotes (art. 60 TER)</span></span></div>
+      <div class="el" data-fly="18.6704,-87.9869,17"><span class="st cav">★</span><span>Plazas peatonales <span class="to">→ plaza central con espejo de agua de lluvia</span></span></div>
+    </div>
+  </div>
+
+  <h2>Video 2 · 28 nov 07:42 — El Atrio de las Artes</h2>
+  <div class="card">
+    <img src="assets/demo2.jpg" alt="Atrio de las artes" data-fly="18.6695,-87.9878,17">
+    <div class="body">
+      <div class="el" data-fly="18.6695,-87.9878,17"><span class="st cav">★</span><span>Tienda de pinturas · cerámica y escultura · galería <span class="to">→ Mercado de las Artes, patio techado 1–2 niveles</span></span></div>
+      <div class="el" data-fly="18.6695,-87.9878,17"><span class="st cav">★</span><span>Café de los 7 Artes · cafetería-librería · Bar Artesano · restaurante creativo <span class="to">→ el mismo patio; cocina con lo que el predio produce</span></span></div>
+      <div class="el" data-fly="18.6645,-87.979,15"><span class="st ok">✓</span><span>Flores y jardineras del atrio <span class="to">→ se surten del vivero y la huerta del predio</span></span></div>
+    </div>
+  </div>
+
+  <h2>Video 3 · 30 nov — Torre de Babel + cúpula jardín</h2>
+  <div class="card">
+    <img src="assets/demo3.jpg" alt="Torre de Babel y cúpula" data-fly="18.6705,-87.987,16">
+    <div class="body">
+      <div class="el" data-fly="18.6712,-87.9878,17"><span class="st cav">★</span><span>Torre de Babel circular vegetada <span class="to">→ misma pieza que el zigurat: un solo hito, no dos torres</span></span></div>
+      <div class="el" data-fly="18.675,-87.991,17"><span class="st ok">✓</span><span>Cúpula geodésica jardín <span class="to">→ invernadero-orquidario UMA: propagación de orquídeas y jardín botánico visitable</span></span></div>
+      <div class="el" data-fly="18.6704,-87.9869,17"><span class="st cav">★</span><span>Plaza de fuentes y espejo de agua <span class="to">→ plaza central (capta lluvia, recarga el acuífero)</span></span></div>
+      <div class="el" data-fly="18.6695,-87.9878,17"><span class="st cav">★</span><span>Distrito comercial de borde <span class="to">→ absorbe en el Mercado de las Artes</span></span></div>
+    </div>
+  </div>
+
+  <h2>Video 4 · 4 dic 21:43 — Noche de trajineras</h2>
+  <div class="card">
+    <img src="assets/demo4.jpg" alt="Trajineras de noche" data-fly="18.6625,-88.007,15">
+    <div class="body">
+      <div class="el" data-fly="18.6625,-88.007,15"><span class="st ok">✓</span><span>Trajineras iluminadas por el canal <span class="to">→ paseo nocturno por la laguna existente, sin dragar; reglas del ANP (manatí)</span></span></div>
+      <div class="el" data-fly="18.6721,-87.9858,17"><span class="st warn">⚠</span><span>«Concert Dome» abierto al agua <span class="to">→ anfiteatro con velaria mirando a la laguna</span></span></div>
+      <div class="el" data-fly="18.6665,-88.0085,16"><span class="st warn">⚠</span><span>Malecón gastronómico con terrazas <span class="to">→ terraza del atardecer junto al embarcadero + comedor del Mercado</span></span></div>
+      <div class="el" data-fly="18.668,-87.999,16"><span class="st warn">⚠</span><span>Puentes con luces <span class="to">→ la pasarela elevada, con iluminación baja compatible con fauna</span></span></div>
+    </div>
+  </div>
+
+  <h2>Video 5 · 4 dic 21:44 — Amanecer de cúpulas</h2>
+  <div class="card">
+    <img src="assets/demo5.jpg" alt="Amanecer de cúpulas" data-fly="18.6675,-87.984,16">
+    <div class="body">
+      <div class="el" data-fly="18.661,-88.0,16"><span class="st warn">⚠</span><span>Torre-hotel con balcones vegetados <span class="to">→ cabañas ecológicas de orilla con miradores de piso de cristal (no torre, no sobre el agua)</span></span></div>
+      <div class="el" data-fly="18.6675,-87.984,16"><span class="st cav">★</span><span>Campo de domos y pabellones <span class="to">→ aldea de artistas: residencias-taller de sargablock por fases (Fase 1 = CAV Semilla)</span></span></div>
+      <div class="el" data-fly="18.6625,-88.007,15"><span class="st ok">✓</span><span>Río con lanchas y trajineras <span class="to">→ la misma ruta de trajineras por el agua existente</span></span></div>
+      <div class="el" data-fly="18.668,-87.999,16"><span class="st warn">⚠</span><span>Puente de arco peatonal <span class="to">→ tramo final de la pasarela, llegando al núcleo</span></span></div>
+      <div class="el" data-fly="18.6645,-87.979,15"><span class="st ok">✓</span><span>Techos solares en todo <span class="to">→ paneles en núcleo y aldea + agrovoltaica sobre la huerta</span></span></div>
+    </div>
+  </div>
+
+  <h2>Video 6 · 9 dic — Masterplan costero</h2>
+  <div class="card">
+    <img src="assets/demo6.jpg" alt="Masterplan costero" data-fly="18.669,-87.99,14">
+    <div class="body">
+      <div class="el" data-fly="18.6665,-88.0085,16"><span class="st warn">⚠</span><span>Marina con muelles <span class="to">→ embarcadero ligero sobre pilotes (ZOFEMAT + MIA)</span></span></div>
+      <div class="el" data-fly="18.6745,-87.9825,16"><span class="st warn">⚠</span><span>4+ helipuertos <span class="to">→ un solo helipad de emergencias, tierra adentro</span></span></div>
+      <div class="el" data-fly="18.6721,-87.9858,17"><span class="st warn">⚠</span><span>Arenas y estadios <span class="to">→ el anfiteatro es el único foro; eventos grandes van a Chetumal/Mahahual</span></span></div>
+      <div class="el" data-fly="18.6693,-87.9763,16"><span class="st warn">⚠</span><span>Estacionamientos masivos y bulevares <span class="to">→ estacionamiento verde en el acceso + camino existente mejorado; adentro se camina o se navega</span></span></div>
+      <div class="el" data-fly="18.6693,-87.9763,16"><span class="st cav">★</span><span>Acceso monumental <span class="to">→ portal de entrada CAV en sargablock, al inicio del camino</span></span></div>
+      <div class="el" data-fly="18.6675,-87.984,16"><span class="st cav">★</span><span>Barrios residenciales en retícula <span class="to">→ la aldea dispersa entre vegetación: nunca retícula</span></span></div>
+      <div class="el" data-fly="18.620,-87.7505,13"><span class="st warn">⚠</span><span>Frente de playa <span class="to">→ si la fracción de 170 ha con 200 m de playa se confirma: club de playa ligero</span></span></div>
+      <div class="el" data-fly="18.669,-87.99,14"><span class="st bad">✕</span><span>Lagunas artificiales dragadas y edificios-isla <span class="to">→ sin sitio: incompatibles con la reserva</span></span></div>
+    </div>
+  </div>
+
+  <h2>Leyenda del mapa</h2>
+  <div>
+    <div class="leg"><span class="sw" style="background:rgba(244,114,182,.3);border:2px solid var(--cav)"></span> ★ Núcleo CAV (zigurat, mercado, anfiteatro, academias, plaza, aldea, portal)</div>
+    <div class="leg"><span class="sw" style="background:rgba(74,222,128,.4);border:2px solid var(--ok)"></span> ✓ Viable ya (santuario, invernadero, huerta, miel, trajineras)</div>
+    <div class="leg"><span class="sw" style="background:rgba(251,191,36,.35);border:2px solid var(--warn)"></span> ⚠ Condicionado — MIA / etapas / concesión</div>
+    <div class="leg"><span class="sw" style="background:rgba(248,113,113,.3);border:2px solid var(--bad)"></span> ✕ Manglar y laguna — no tocar</div>
+    <div class="leg"><span class="sw" style="background:transparent;border:2px dashed var(--hyp)"></span> Límite del predio (hipótesis) y fracción 170 ha «¿?»</div>
+    <div class="leg"><span class="sw" style="background:#fff;border-radius:50%;width:10px;height:10px;margin:0 3px"></span> Referencias regionales</div>
+  </div>
+</aside>
+<div id="map"></div>
+</main>
+<footer>
+  <span>Base: Esri World Imagery (satélite)</span>
+  <span>Análisis completo: <code>plan/ruta-optima-y-plan.md</code></span>
+  <span>Vista alterna (proyección en Chetumal): <code>index.html</code></span>
+  <span>Renders: CAV_demos (conceptuales, IA — el paisaje de los videos no es el sitio real)</span>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const C = {ok:'#4ade80', warn:'#fbbf24', bad:'#f87171', hyp:'#38bdf8', cav:'#f472b6'};
+
+const map = L.map('map',{zoomControl:true}).setView([18.669,-87.99],14);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+  attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics', maxZoom:18
+}).addTo(map);
+L.control.scale({metric:true,imperial:false}).addTo(map);
+
+const NavCtl = L.Control.extend({options:{position:'topleft'},onAdd(){
+  const d=L.DomUtil.create('div','leaflet-bar');
+  [['Predio',[18.669,-87.99],14],['Núcleo CAV',[18.671,-87.9875],16],['Región',[18.63,-88.05],10]].forEach(([t,c,z])=>{
+    const a=L.DomUtil.create('a','',d); a.href='#'; a.textContent=t;
+    a.style.cssText='width:auto;padding:0 10px;font-size:12px;line-height:26px;height:26px';
+    a.onclick=e=>{e.preventDefault();map.flyTo(c,z,{duration:1.1});};
+  });
+  return d;
+}});
+map.addControl(new NavCtl());
+
+function zlabel(latlng, html){
+  return L.marker(latlng,{icon:L.divIcon({className:'zlabel',html:html,iconSize:null}),interactive:false});
+}
+function poly(coords, color, opts={}){
+  return L.polygon(coords, Object.assign({color:color,weight:2.5,fillColor:color,fillOpacity:.25},opts));
+}
+
+// ——— Límite del predio (hipótesis) ———
+const predio = [[18.655,-88.005],[18.683,-88.005],[18.683,-87.975],[18.655,-87.975]];
+const gPredio = L.layerGroup([
+  L.polygon(predio,{color:C.hyp,weight:3,dashArray:'8 6',fill:false})
+    .bindPopup('<b>Predio reportado · ~783 ha (HIPÓTESIS)</b><br>Zona de Calderas de Barlovento, Othón P. Blanco, dentro de la <b>Reserva Estatal Santuario del Manatí</b>.<br><i>Posición y forma ilustrativas: se ajustarán con el pin y los vértices que entregue Guillermo. La zonificación interna se recolocará sobre las áreas realmente abiertas que muestre el vuelo de dron.</i>'),
+  L.polygon([[18.612,-87.757],[18.628,-87.757],[18.628,-87.744],[18.612,-87.744]],{color:C.hyp,weight:2,dashArray:'3 6',fill:false})
+    .bindPopup('<b>Fracción 170 ha + 200 m de playa · ¿?</b><br>Posible predio aparte en la costa caribeña. Si se confirma, es el sitio del <b>frente de playa</b> del video del 9 dic, en versión club de playa ligero (palapas, sin edificios-isla).')
+]);
+const gPredioLabels = L.layerGroup([
+  zlabel([18.6845,-87.99],'PREDIO ~783 ha (hipótesis)'),
+  zlabel([18.631,-87.7505],'¿170 ha / playa?')
+]);
+
+// ——— Conservación y producción ———
+const gConserva = L.layerGroup([
+  poly([[18.655,-88.005],[18.683,-88.005],[18.683,-87.998],[18.655,-87.998]],C.bad,{fillOpacity:.2,dashArray:'4 4'})
+    .bindPopup('<b>✕ Manglar y laguna — intocables</b><br>Art. 60 TER LGVS + Programa de Manejo. Sin dragados ni relleno: los canales de los videos 1 y 3 no se excavan — el agua del proyecto es esta.'),
+  poly([[18.658,-87.998],[18.680,-87.998],[18.680,-87.993],[18.658,-87.993]],C.ok)
+    .bindPopup('<b>✓ Santuario de orquídeas · ~50 ha</b><br>La franja donde ya crecen solas, junto al manglar. Visto desde el agua es el verdadero «Barrio de Flores». NOM-059: propagación vía UMA en el invernadero, nunca extracción.'),
+  poly([[18.674,-87.992],[18.676,-87.992],[18.676,-87.9895],[18.674,-87.9895]],C.ok)
+    .bindPopup('<b>✓ Invernadero-orquidario (cúpula jardín del video 3)</b><br>La cúpula geodésica adaptada: invernadero UMA de propagación de orquídeas + jardín botánico visitable, en tierra firme junto al santuario. Aquí nace el proyecto del perfume, legalmente.<br><img src="assets/demo3.jpg" alt="render">'),
+  poly([[18.655,-87.990],[18.6625,-87.990],[18.6625,-87.9755],[18.655,-87.9755]],C.warn)
+    .bindPopup('<b>⚠ Frutales por etapas · meta 100 ha</b><br>Agroforestería en áreas ya abiertas: cítricos, mango, guayaba, vainilla. Sin desmonte de selva. Primera fruta: 3–5 años. Con la <b>casa entre los surcos</b> que pide Guillermo.'),
+  L.circleMarker([18.6585,-87.982],{radius:7,color:C.ok,weight:3,fillColor:C.ok,fillOpacity:.5})
+    .bindPopup('<b>✓ Casa entre frutales</b><br>La casa con paso de camioneta entre los surcos que describe Guillermo en los audios. Base de operación agrícola.'),
+  poly([[18.663,-87.982],[18.666,-87.982],[18.666,-87.977],[18.663,-87.977]],C.ok)
+    .bindPopup('<b>✓ Huerta orgánica + apiario + agrovoltaica</b><br>Hortalizas de ciclo corto, cajones de abeja (melipona + Apis) y paneles elevados con cultivo abajo — los techos solares de los videos, en versión agrícola. La miel y la flor se venden en el Mercado de las Artes.')
+]);
+const gConservaLabels = L.layerGroup([
+  zlabel([18.6815,-88.0015],'✕ MANGLAR'),
+  zlabel([18.6815,-87.9955],'✓ ORQUÍDEAS 50 ha'),
+  zlabel([18.6768,-87.9905],'✓ INVERNADERO-ORQUIDARIO'),
+  zlabel([18.6565,-87.9825],'⚠ FRUTALES (etapas) + CASA'),
+  zlabel([18.6665,-87.9795],'✓ HUERTA + MIEL + AGROVOLTAICA')
+]);
+
+// ——— Núcleo CAV adaptado ———
+const gCavN = L.layerGroup([
+  poly([[18.6705,-87.9885],[18.672,-87.9885],[18.672,-87.987],[18.6705,-87.987]],C.cav,{fillOpacity:.35})
+    .bindPopup('<b>★ Zigurat de las 7 Artes (videos 1, 3 y 4)</b><br>El zigurat escalonado y la Torre de Babel son la misma pieza aquí: 3–4 niveles escalonados con jardines, en sargablock, sobre el punto firme más alto. Hito visible desde el agua, a escala aceptable para la MIA.<br><img src="assets/demo1.jpg" alt="render">'),
+  poly([[18.672,-87.991],[18.6705,-87.991],[18.6705,-87.9895],[18.672,-87.9895]],C.cav,{fillOpacity:.28})
+    .bindPopup('<b>★ Academias-taller (video 1)</b><br>Las academias y galerías orgánicas con techos solares, en versión 1–2 niveles de sargablock: aulas-taller de las 7 artes alrededor del zigurat.'),
+  poly([[18.669,-87.9885],[18.6702,-87.9885],[18.6702,-87.987],[18.669,-87.987]],C.cav,{fillOpacity:.3})
+    .bindPopup('<b>★ Mercado de las Artes (video 2)</b><br>El Atrio completo en patio techado de 1–2 niveles: tienda de pinturas y materiales, cerámica y escultura, galería, Café de los 7 Artes, cafetería-librería, Bar Artesano y restaurante creativo que cocina lo del predio.<br><img src="assets/demo2.jpg" alt="render">'),
+  poly([[18.6698,-87.9875],[18.671,-87.9875],[18.671,-87.9862],[18.6698,-87.9862]],C.cav,{fillOpacity:.22})
+    .bindPopup('<b>★ Plaza central con espejo de agua (videos 1 y 3)</b><br>Las fuentes y el espejo de agua, como plaza que capta lluvia y recarga el acuífero (función de bioswale, sin dragar nada).'),
+  poly([[18.6715,-87.9862],[18.6727,-87.9862],[18.6727,-87.985],[18.6715,-87.985]],C.cav,{fillOpacity:.3})
+    .bindPopup('<b>★ Anfiteatro con velaria — «Concert Dome» (videos 4 y 6)</b><br>La cúpula de conciertos y las arenas del masterplan se adaptan a un solo foro: anfiteatro abierto con cubierta ligera, mirando a la laguna — los conciertos «con el lago al fondo» de Zoran.<br><img src="assets/demo5.jpg" alt="render">'),
+  poly([[18.666,-87.986],[18.669,-87.986],[18.669,-87.982],[18.666,-87.982]],C.cav,{fillOpacity:.22,dashArray:'2 4'})
+    .bindPopup('<b>★ Aldea de artistas (videos 5 y 6)</b><br>Los domos, pabellones y barrios de los renders, como aldea: residencias-taller de sargablock dispersas entre vegetación. <b>Fase 1 = CAV Semilla</b> (3–5 estructuras, viable ya). Nunca retícula.<br><img src="assets/demo1.jpg" alt="render">'),
+  L.circleMarker([18.6745,-87.9825],{radius:8,color:C.warn,weight:3,fillColor:C.warn,fillOpacity:.5})
+    .bindPopup('<b>⚠ Helipad único (video 6)</b><br>De los 4+ helipuertos del masterplan queda uno, de emergencias/VIP, tierra adentro, lejos del agua y de las colmenas.'),
+  L.circleMarker([18.6693,-87.9763],{radius:8,color:C.cav,weight:3,fillColor:C.cav,fillOpacity:.5})
+    .bindPopup('<b>★ Portal de entrada CAV</b><br>El acceso monumental de los renders, como arco de sargablock al inicio del camino: aquí se deja el coche y el predio se recorre a pie, en bici o por agua.')
+]);
+const gCavLabels = L.layerGroup([
+  zlabel([18.6725,-87.9885],'★ ZIGURAT 7 ARTES'),
+  zlabel([18.6725,-87.9925],'★ ACADEMIAS-TALLER'),
+  zlabel([18.6685,-87.9905],'★ MERCADO DE LAS ARTES'),
+  zlabel([18.6695,-87.9855],'★ PLAZA'),
+  zlabel([18.673,-87.9855],'★ ANFITEATRO «CONCERT DOME»'),
+  zlabel([18.6655,-87.9875],'★ ALDEA DE ARTISTAS'),
+  zlabel([18.6755,-87.982],'⚠ HELIPAD'),
+  zlabel([18.6705,-87.9757],'★ PORTAL')
+]);
+
+// ——— Agua y acceso ———
+const gAgua = L.layerGroup([
+  L.polyline([[18.6575,-88.0105],[18.660,-88.0085],[18.6635,-88.007],[18.6665,-88.0085],[18.669,-88.006],[18.668,-88.004]],
+    {color:C.ok,weight:4,dashArray:'1 9',lineCap:'round'})
+    .bindPopup('<b>✓ Paseo de trajineras (videos 4 y 5)</b><br>Las trajineras nocturnas, sin dragar un canal: la ruta usa la laguna y el borde del manglar existentes, pasando frente al santuario de orquídeas — el «Barrio de Flores» real. Horarios, velocidad e iluminación según reglas del ANP (manatí).<br><img src="assets/demo4.jpg" alt="render">'),
+  L.circleMarker([18.6665,-88.0085],{radius:9,color:C.warn,weight:3,fillColor:C.warn,fillOpacity:.55})
+    .bindPopup('<b>⚠ Embarcadero + terraza del atardecer (videos 4 y 6)</b><br>La marina reducida a muelle de madera sobre pilotes (trajineras y lanchas; llegada por agua desde Calderitas/Chetumal) con la terraza gastronómica del malecón nocturno a su lado, en tierra firme. Concesión ZOFEMAT + MIA.<br><img src="assets/demo6.jpg" alt="render">'),
+  L.polyline([[18.668,-88.004],[18.668,-87.9975],[18.6695,-87.9905]],{color:C.warn,weight:4,dashArray:'10 7'})
+    .bindPopup('<b>⚠ Pasarela elevada (puentes de los videos 1, 4 y 5)</b><br>El puente atirantado y los puentes con luces, como pasarela sobre pilotes del embarcadero al núcleo, sin cortar flujo de agua (art. 60 TER). Iluminación baja compatible con fauna. Consulta previa a SEMARNAT.'),
+  L.circleMarker([18.661,-88.0],{radius:9,color:C.warn,weight:3,fillColor:C.warn,fillOpacity:.5})
+    .bindPopup('<b>⚠ Cabañas ecológicas de orilla (torre-hotel del video 5)</b><br>El hospedaje con balcones vegetados, en horizontal: cabañas en tierra firme al borde de la laguna con miradores de piso de cristal sobre agua somera. Nada sobre la laguna.'),
+  L.polyline([[18.6693,-87.9757],[18.6697,-87.980],[18.670,-87.984],[18.670,-87.9862]],{color:C.warn,weight:3,dashArray:'6 5'})
+    .bindPopup('<b>⚠ Camino de acceso mejorado</b><br>Los bulevares del masterplan, reducidos a un solo camino existente mejorado (sin pavimento sellado), del portal al núcleo.'),
+  poly([[18.6685,-87.977],[18.670,-87.977],[18.670,-87.9755],[18.6685,-87.9755]],C.warn,{fillOpacity:.2})
+    .bindPopup('<b>⚠ Estacionamiento verde (video 6)</b><br>Los estacionamientos masivos del masterplan, como bolsa pequeña de celdas permeables bajo sombra, en el borde del predio. Adentro no circulan coches.')
+]);
+const gAguaLabels = L.layerGroup([
+  zlabel([18.6655,-88.0115],'⚠ EMBARCADERO + TERRAZA'),
+  zlabel([18.657,-88.0135],'✓ RUTA TRAJINERAS'),
+  zlabel([18.6605,-88.0035],'⚠ CABAÑAS ORILLA'),
+  zlabel([18.668,-87.9745],'⚠ ESTACIONAMIENTO')
+]);
+
+// ——— Referencias ———
+function ref(lat,lng,nombre,desc){
+  return L.circleMarker([lat,lng],{radius:5,color:'#fff',weight:2,fillColor:'#fff',fillOpacity:.9})
+    .bindTooltip(nombre,{direction:'right',className:'zlabel',offset:[8,0]})
+    .bindPopup('<b>'+nombre+'</b><br>'+desc);
+}
+const gRef = L.layerGroup([
+  ref(18.7154,-87.7084,'Mahahual','Puerto de cruceros Costa Maya, ~21 km al noroeste. Fuente de visitantes por tierra.'),
+  ref(18.669,-87.997,'Calderas de Barlovento','Localidad que da nombre a la zona del predio.'),
+  ref(18.561,-87.96,'Dos Hermanas','Vestigios arqueológicos cercanos — candidato al «templo» de Guillermo.'),
+  ref(18.555,-88.256,'Calderitas','Cruzando la bahía. Posible origen del paseo en lancha/trajinera.'),
+  ref(18.5036,-88.3055,'Chetumal','Capital; acceso por agua o por carretera vía Mahahual.'),
+  ref(18.605,-88.24,'Oxtankah','Zona arqueológica INAH — aliado natural del circuito cultural.'),
+  ref(19.027,-88.11,'Limones · Tren Maya','Estación más cercana (~63 km de Mahahual).'),
+  ref(18.269,-87.837,'Xcalak','Parque Nacional Arrecifes de Xcalak, al sur.')
+]);
+
+gPredio.addTo(map); gConserva.addTo(map); gCavN.addTo(map); gAgua.addTo(map); gRef.addTo(map);
+L.control.layers(null,{
+  'Límite del predio (hipótesis)':gPredio,
+  'Conservación y producción':gConserva,
+  '★ Núcleo CAV adaptado':gCavN,
+  'Agua y acceso':gAgua,
+  'Referencias regionales':gRef
+},{collapsed:false}).addTo(map);
+
+function syncLabels(){
+  const z = map.getZoom();
+  const detail = z>=13;
+  if(detail && map.hasLayer(gConserva)) gConservaLabels.addTo(map); else map.removeLayer(gConservaLabels);
+  if(detail && map.hasLayer(gCavN)) gCavLabels.addTo(map); else map.removeLayer(gCavLabels);
+  if(detail && map.hasLayer(gAgua)) gAguaLabels.addTo(map); else map.removeLayer(gAguaLabels);
+  if(z>=10 && map.hasLayer(gPredio)) gPredioLabels.addTo(map); else map.removeLayer(gPredioLabels);
+}
+map.on('zoomend overlayadd overlayremove', syncLabels);
+syncLabels();
+
+document.querySelectorAll('[data-fly]').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const [lat,lng,z] = el.dataset.fly.split(',').map(Number);
+    map.flyTo([lat,lng],z,{duration:1.2});
+  });
+});
+// ---- Vista 3D (vista3d.html embebida; carga diferida) ----
+const ov3d = document.createElement('div');
+ov3d.id = 'ov3d';
+ov3d.innerHTML = '<button class="cerrar">✕ Volver al plano</button><iframe title="Vista 3D"></iframe>';
+document.body.appendChild(ov3d);
+document.getElementById('btn3d').addEventListener('click', ()=>{
+  const fr = ov3d.querySelector('iframe');
+  if(!fr.src) fr.src = 'vista3d.html';
+  ov3d.classList.add('on');
+});
+ov3d.querySelector('.cerrar').addEventListener('click', ()=> ov3d.classList.remove('on'));
+// ---- Galería (galeria.html embebida; carga diferida) ----
+const ovGal = document.createElement('div');
+ovGal.id = 'ovgal';
+ovGal.style.cssText = 'position:fixed;inset:0;z-index:4000;background:#05080d;display:none';
+ovGal.innerHTML = '<button class="cerrar" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;background:#0d2130e6;color:#dbeafe;border:1px solid #38bdf8;border-radius:10px;padding:8px 18px;font-size:13px;cursor:pointer">✕ Volver al plano</button><iframe title="Galería" style="width:100%;height:100%;border:0"></iframe>';
+document.body.appendChild(ovGal);
+document.getElementById('btngal').addEventListener('click', ()=>{
+  const fr = ovGal.querySelector('iframe');
+  if(!fr.src) fr.src = 'galeria.html';
+  ovGal.style.display = 'block';
+});
+ovGal.querySelector('.cerrar').addEventListener('click', ()=> ovGal.style.display = 'none');
+</script>
+</body>
+</html>

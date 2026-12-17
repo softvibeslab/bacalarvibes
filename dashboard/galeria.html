@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CAV — Galería del concepto</title>
+<style>
+  :root{--acc:#38bdf8;--bg:#07121c;--panel:#0d2130;--txt:#dbeafe;--mut:#7fa3bd}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,'Segoe UI',sans-serif;padding-bottom:60px}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#0a1927f2,#0a1927cc);
+    backdrop-filter:blur(8px);padding:14px 22px;border-bottom:1px solid #1e3a52}
+  header h1{font-size:19px;font-weight:700;letter-spacing:.3px}
+  header h1 span{color:var(--acc)}
+  header p{color:var(--mut);font-size:12px;margin-top:3px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  nav a{color:var(--mut);text-decoration:none;font-size:12px;padding:5px 11px;border:1px solid #1e3a52;
+    border-radius:20px;transition:.15s}
+  nav a:hover{color:var(--acc);border-color:var(--acc)}
+  section{padding:26px 22px 4px;max-width:1500px;margin:0 auto}
+  section h2{font-size:16px;color:var(--acc);margin-bottom:2px}
+  section .sub{color:var(--mut);font-size:12.5px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  .grid.vert{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .grid img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:9px;cursor:zoom-in;
+    border:1px solid #16314a;transition:.18s;display:block;background:#0a1826}
+  .grid.vert img{aspect-ratio:9/16}
+  .grid img:hover{transform:scale(1.025);border-color:var(--acc);box-shadow:0 6px 24px #0009}
+  /* lightbox */
+  #lb{position:fixed;inset:0;z-index:100;background:#020609f2;display:none;align-items:center;
+    justify-content:center;flex-direction:column;gap:10px}
+  #lb.on{display:flex}
+  #lb img{max-width:94vw;max-height:84vh;border-radius:10px;box-shadow:0 10px 60px #000}
+  #lb .cap{color:var(--mut);font-size:13px}
+  #lb button{position:absolute;background:#0d2130cc;color:var(--txt);border:1px solid #2a4a66;
+    border-radius:10px;font-size:22px;padding:8px 16px;cursor:pointer}
+  #lb button:hover{border-color:var(--acc);color:var(--acc)}
+  #lb .x{top:16px;right:18px}
+  #lb .prev{left:14px;top:50%;transform:translateY(-50%)}
+  #lb .next{right:14px;top:50%;transform:translateY(-50%)}
+  /* --- móviles --- */
+  @media (max-width:600px){
+    header{padding:12px 14px}
+    header h1{font-size:17px}
+    section{padding:20px 12px 2px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+    .grid.vert{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+    #lb img{max-height:72vh}
+    #lb .cap{padding:0 56px;text-align:center}
+    #lb .prev{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:none}
+    #lb .next{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🖼 Galería del concepto <span>CAV</span></h1>
+  <p>Frames de los videos CAV · fotos IA del masterplan (de la maqueta 3D real) · renders Autosustentable — clic para ampliar, ←/→ para navegar</p>
+  <nav>
+    <a href="#zigurat">Zigurat</a><a href="#torre">Torre de Babel</a><a href="#atrio">Atrio interior</a>
+    <a href="#noche">Noche Xochimilco</a><a href="#amanecer">Amanecer</a><a href="#costero">Masterplan costero</a>
+    <a href="#maqueta">Fotos del masterplan</a><a href="#auto">Autosustentable</a>
+  </nav>
+</header>
+
+<section id="zigurat">
+  <h2>Zigurat de Babilonia — corazón del CAV</h2>
+  <p class="sub">Descenso de dron sobre el zigurat escalonado de terrazas verdes, canales turquesa y puente atirantado.</p>
+  <div class="grid" data-dir="assets/catalogo/frames-full/2026-11-28_00-51" data-frames="1,4,7,10,13,16,19,22,25,28"></div>
+</section>
+
+<section id="torre">
+  <h2>Torre de Babel — Academia de las 7 Artes</h2>
+  <p class="sub">La torre-bosque vertical: balcones vegetados, alberca-laguna, domo anfiteatro y canales serpenteantes.</p>
+  <div class="grid" data-dir="assets/catalogo/frames-full/2026-11-30_08-48" data-frames="1,4,7,10,13,16,19,22,25,28"></div>
+</section>
+
+<section id="atrio">
+  <h2>Atrio interior — la vida de la Academia</h2>
+  <p class="sub">Óculo de cristal, balcones anillados con plantas, Café de los 7 Artes, tienda de cerámica, bar artesano.</p>
+  <div class="grid vert" data-dir="assets/catalogo/frames-full/2026-11-28_07-42" data-frames="1,5,9,13,17,21,25,29"></div>
+</section>
+
+<section id="noche">
+  <h2>Noche Xochimilco — canales y trajineras</h2>
+  <p class="sub">Trajineras iluminadas, malecón de restaurantes, Concert Dome azul y la torre dorada de noche.</p>
+  <div class="grid" data-dir="assets/catalogo/frames-full/2026-12-04_21-43" data-frames="1,4,7,10,13,16,19,22,25,28"></div>
+</section>
+
+<section id="amanecer">
+  <h2>Amanecer brumoso — la paleta cinematográfica</h2>
+  <p class="sub">Luz rosa-dorada, invernadero esférico de cristal, puentes arco y canales espejo.</p>
+  <div class="grid" data-dir="assets/catalogo/frames-full/2026-12-04_21-44" data-frames="1,4,7,10,13,16,19,22,25,28"></div>
+</section>
+
+<section id="costero">
+  <h2>Masterplan costero — la escala completa</h2>
+  <p class="sub">Arena circular, helipuertos, marina con yates, retícula de canales y el Caribe al horizonte.</p>
+  <div class="grid" data-dir="assets/catalogo/frames-full/2026-12-09_09-30" data-frames="1,4,7,10,13,16,19,22,25,28"></div>
+</section>
+
+<section id="maqueta">
+  <h2>Fotos del masterplan — nuestra maqueta 3D vuelta foto</h2>
+  <p class="sub">Generadas por IA a partir de la maqueta satelital real del predio (img2img) — posiciones ilustrativas.</p>
+  <div class="grid" id="g-maqueta"></div>
+</section>
+
+<section id="auto">
+  <h2>Autosustentable — renders del ecosistema productivo</h2>
+  <p class="sub">Las 10 escenas IA: apiario, agrovoltaica, orquídeas, acuícola, frutales, embarcadero y más.</p>
+  <div class="grid" id="g-auto"></div>
+</section>
+
+<div id="lb">
+  <button class="x">✕</button><button class="prev">‹</button><button class="next">›</button>
+  <img alt=""><div class="cap"></div>
+</div>
+
+<script>
+// pobla los grids de frames
+document.querySelectorAll('[data-dir]').forEach(g=>{
+  const d=g.dataset.dir, cap=g.closest('section').querySelector('h2').textContent;
+  g.dataset.frames.split(',').forEach(n=>{
+    const img=document.createElement('img');
+    img.src=`${d}/f${String(n).padStart(2,'0')}.jpg`; img.alt=cap; img.loading='lazy';
+    g.appendChild(img);
+  });
+});
+const MAQ=[['nucleo-cav','Núcleo CAV sobre la colina'],['orilla','Cabañas palafito y trajineras'],
+  ['campo','Huerto orgánico con agrovoltaica'],['comunidad','Comunidad autosustentable'],['predio-amplio','La reserva completa']];
+MAQ.forEach(([n,t])=>{const i=new Image();i.src=`assets/masterplan/${n}.jpg`;i.alt=t;i.loading='lazy';
+  document.getElementById('g-maqueta').appendChild(i);});
+const AUTO=['vista-aerea-predio','portal-acceso','santuario-orquideas','invernadero-orquidario',
+  'huerta-agrovoltaica','frutales-casa','apiario','estanques-acuicola','cabanas-orilla','embarcadero',
+  'milpa-maya','gallinero-movil','compostaje','biodigestor-energia','captacion-agua',
+  'vivero-forestal','cocina-comunal','aula-selva'];
+AUTO.forEach(n=>{const i=new Image();i.src=`assets/autosustentable/${n}.jpg`;
+  i.alt=n.replace(/-/g,' ');i.loading='lazy';document.getElementById('g-auto').appendChild(i);});
+
+// lightbox
+const lb=document.getElementById('lb'), lim=lb.querySelector('img'), cap=lb.querySelector('.cap');
+let all=[], idx=0;
+function show(i){ idx=(i+all.length)%all.length; lim.src=all[idx].src; cap.textContent=all[idx].alt; lb.classList.add('on'); }
+document.addEventListener('click',e=>{
+  if(e.target.tagName==='IMG' && e.target.closest('.grid')){
+    all=[...document.querySelectorAll('.grid img')]; show(all.indexOf(e.target));
+  }
+});
+lb.querySelector('.x').onclick=()=>lb.classList.remove('on');
+lb.querySelector('.prev').onclick=e=>{e.stopPropagation();show(idx-1);};
+lb.querySelector('.next').onclick=e=>{e.stopPropagation();show(idx+1);};
+lb.onclick=e=>{if(e.target===lb)lb.classList.remove('on');};
+document.addEventListener('keydown',e=>{
+  if(!lb.classList.contains('on'))return;
+  if(e.key==='Escape')lb.classList.remove('on');
+  if(e.key==='ArrowLeft')show(idx-1); if(e.key==='ArrowRight')show(idx+1);
+});
+// swipe en táctiles
+let tx0=null;
+lb.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX;},{passive:true});
+lb.addEventListener('touchend',e=>{
+  if(tx0===null)return;
+  const dx=e.changedTouches[0].clientX-tx0; tx0=null;
+  if(Math.abs(dx)>45) show(dx>0?idx-1:idx+1);
+},{passive:true});
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch(); const p = await b.newPage({viewport:{width:1500,height:860}});
+const base = 'file:///Users/rogergv/Documents/SoftvibesLab/BacalarVibes/dashboard/';
+await p.goto(base + 'index-regional.html'); await p.waitForTimeout(3500);
+await p.screenshot({ path: '/tmp/idx-reg-2d.png' });
+await p.click('#btn3d'); await p.waitForTimeout(9000);
+await p.screenshot({ path: '/tmp/idx-reg-3d.png' });
+await p.goto(base + 'index.html'); await p.waitForTimeout(3500);
+await p.click('#abrir3d'); await p.waitForTimeout(9000);
+await p.screenshot({ path: '/tmp/idx-cb-3d.png' });
+await b.close(); console.log('ok');

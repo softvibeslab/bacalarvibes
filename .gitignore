@@ -1,0 +1,6 @@
+.DS_Store
+# >100 MB: GitHub los rechaza en git; van como Release assets
+video/viaje-al-futuro.mp4
+video/visita-guiada.mp4
+video/recorrido-final.mp4
+video/recorrido-satelital.mp4

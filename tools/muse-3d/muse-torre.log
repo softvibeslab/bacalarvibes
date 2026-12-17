@@ -1,0 +1,13 @@
+muse: workspace root: /Users/rogergv/Documents/SoftvibesLab/BacalarVibes/tools/muse-3d (cwd default)
+muse: Skills: 154 loaded · 374 warnings · 379 details hidden
+muse:   `skills_catalog` was trimmed to fit its size limit (32 KB): 134 descriptions compacted, 373 skill ids omitted
+muse:   comfy-relay: skill omitted to keep the startup catalog within its aggregate budget of 32000 bytes
+muse:   commercial-forecaster: skill omitted to keep the startup catalog within its aggregate budget of 32000 bytes
+muse:   commercial-policy: skill omitted to keep the startup catalog within its aggregate budget of 32000 bytes
+muse:   Run `muse skills list --source all` for full diagnostics.
+muse: User skill `migrate` shadows the built-in skill `migrate`; the built-in stays reachable as `bundled:migrate`.
+muse: Agent delegation: auto unavailable: workspace is untrusted.
+muse: warning: project MCP servers from .mcp.json, if any, are not loaded because the workspace is untrusted; restart with --trust-workspace to load them
+Done. Created textured Pro-tier model of just the tower and saved it as [torre.glb](/Users/rogergv/Documents/SoftvibesLab/BacalarVibes/tools/muse-3d/torre.glb) (17 MB, glTF binary v2, verified).
+
+Source package kept together at [generated_models/call_01a260209453763d8ec6c1478409c05a/mesh.glb](/Users/rogergv/Documents/SoftvibesLab/BacalarVibes/tools/muse-3d/generated_models/call_01a260209453763d8ec6c1478409c05a/mesh.glb) with its texture and thumbnail.

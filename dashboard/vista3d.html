@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vista 3D · CAV</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root{--bg:#0d1218;--panel:rgba(13,18,24,.86);--line:#263241;--txt:#e8edf2;--dim:#8fa1b3;--acc:#38bdf8;--warn:#fbbf24}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body,#mapa{height:100%;width:100%;overflow:hidden;background:var(--bg)}
+  body{font:14px/1.5 -apple-system,'Segoe UI',sans-serif;color:var(--txt)}
+  .hud{position:absolute;z-index:10;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(0,0,0,.4)}
+  #titulo{top:14px;left:14px;padding:10px 16px}
+  #titulo b{font-size:14px}
+  #titulo .sub{color:var(--dim);font-size:11.5px}
+  #fases{bottom:18px;left:50%;transform:translateX(-50%);padding:10px 14px;display:flex;gap:8px;align-items:center}
+  #fases .fbtn{border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:8px;
+    padding:6px 13px;font:600 12.5px/1 inherit;cursor:pointer;transition:all .18s}
+  #fases .fbtn:hover{border-color:var(--acc);color:var(--txt)}
+  #fases .fbtn.on{background:var(--acc);border-color:var(--acc);color:#07222e}
+  #fases .fdesc{color:var(--dim);font-size:11.5px;margin-left:6px;min-width:190px}
+  #nav{top:14px;right:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  #nav button{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:8px;
+    padding:7px 12px;font:600 12px/1 inherit;cursor:pointer;text-align:left}
+  #nav button:hover{border-color:var(--acc)}
+  #nav button.on{background:#123447;border-color:var(--acc)}
+  #aviso{bottom:18px;left:14px;padding:7px 12px;font-size:11px;color:var(--warn);max-width:270px}
+  @media (max-width:760px){
+    #fases .fdesc{display:none} #aviso{display:none}
+    #titulo{top:10px;left:10px;right:10px;padding:8px 12px}
+    #titulo b{font-size:13px}
+    #titulo .sub{font-size:10.5px}
+    #nav{top:auto;left:8px;right:8px;bottom:calc(60px + env(safe-area-inset-bottom));
+      flex-direction:row;flex-wrap:wrap;justify-content:center;gap:5px;padding:6px}
+    #nav button{padding:8px 10px;font-size:11.5px;text-align:center;flex:1 1 auto}
+    #fases{bottom:calc(10px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px);
+      flex-wrap:wrap;justify-content:center;padding:8px 10px}
+    #fases .fbtn{padding:8px 12px}
+    body.tour #nav{display:none}
+    #tour{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 16px);padding:12px 14px}
+    #tour .fila{flex-wrap:wrap}
+    #tour .fila button{padding:9px 12px}
+  }
+  /* --- visita guiada --- */
+  #tour{bottom:18px;left:50%;transform:translateX(-50%);padding:14px 18px;width:min(580px,94vw);display:none;z-index:12}
+  body.tour #tour{display:block}
+  body.tour #fases,body.tour #aviso{display:none}
+  #tour h3{font-size:15px;color:var(--acc);margin-bottom:2px}
+  #tour p{font-size:12.5px;color:var(--txt);margin:4px 0 10px;line-height:1.45}
+  #tour .fila{display:flex;gap:8px;align-items:center}
+  #tour .fila button{border:1px solid var(--line);background:transparent;color:var(--txt);border-radius:8px;
+    padding:7px 13px;font:600 12px/1 inherit;cursor:pointer}
+  #tour .fila button:hover{border-color:var(--acc)}
+  #tour .fila .ver{border-color:var(--acc);color:var(--acc)}
+  #tour .fila .ver:hover{background:var(--acc);color:#07222e}
+  #tour .paso{color:var(--dim);font-size:11.5px;margin-left:auto}
+  #vidov{position:fixed;inset:0;z-index:50;background:rgba(2,6,9,.93);display:none;align-items:center;justify-content:center}
+  #vidov.on{display:flex}
+  #vidov video{max-width:92vw;max-height:86vh;border-radius:12px;box-shadow:0 12px 60px #000}
+  #vidov .vx{position:absolute;top:16px;right:18px;background:var(--panel);color:var(--txt);border:1px solid var(--line);
+    border-radius:10px;font-size:18px;padding:7px 14px;cursor:pointer}
+  #vidov .vx:hover{border-color:var(--acc);color:var(--acc)}
+  body.video .hud{display:none !important}
+  body.clean .hud,body.clean .bv-lbl{display:none !important}
+  body.video .maplibregl-ctrl-attrib{font-size:10px}
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+
+<div class="hud" id="titulo">
+  <b>CAV · Plan maestro 3D</b>
+  <div class="sub">CAV + comunidad autosustentable · ~783 ha · maqueta ilustrativa</div>
+</div>
+
+<div class="hud" id="nav">
+  <button data-go="predio">⬒ Predio completo</button>
+  <button data-go="nucleo">★ Núcleo CAV</button>
+  <button data-go="orilla">≈ Orilla y cabañas</button>
+  <button data-go="campo">⌂ Campo y frutales</button>
+  <button id="orbita">⟳ Órbita</button>
+  <button id="tourbtn">▶ Visita guiada</button>
+</div>
+
+<div class="hud" id="tour">
+  <h3 id="tour-t"></h3>
+  <p id="tour-d"></p>
+  <div class="fila">
+    <button id="tour-prev">◂ Anterior</button>
+    <button id="tour-next">Siguiente ▸</button>
+    <button id="tour-ver" class="ver">▶ Ver video real</button>
+    <button id="tour-x">✕ Salir</button>
+    <span class="paso" id="tour-paso"></span>
+  </div>
+</div>
+
+<div id="vidov"><button class="vx">✕</button><video controls playsinline></video></div>
+
+<div class="hud" id="fases">
+  <button class="fbtn" data-f="1">Fase 1</button>
+  <button class="fbtn" data-f="2">Fase 2</button>
+  <button class="fbtn" data-f="3">Fase 3</button>
+  <button class="fbtn on" data-f="4">Todo</button>
+  <span class="fdesc" id="fdesc">Proyecto completo</span>
+</div>
+
+<div class="hud" id="aviso">⚠ Posiciones ilustrativas — pendientes las coordenadas reales de Guillermo</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="models/models-data.js"></script>
+<script src="js/sitios3d.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+// Motor 3D compartido de los dashboards CAV.
+// MapLibre GL (satélite Esri) + three.js (custom layer) + kit GLB (models-data.js).
+// Requiere en la página: maplibregl (script clásico), models-data.js, sitios3d.js,
+// y un importmap con "three" y "three/addons/".
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const EASE = (t) => 1 - Math.pow(1 - t, 3);
+
+const CSS = `
+.bv-lbl{background:rgba(13,18,24,.82);color:#e8edf2;border:1px solid rgba(56,189,248,.5);
+ border-radius:7px;padding:3px 9px;font:600 11px/1.4 -apple-system,'Segoe UI',sans-serif;
+ white-space:nowrap;pointer-events:none;backdrop-filter:blur(4px);transform:translateY(-6px)}
+.bv-lbl.f4{border-color:rgba(251,191,36,.6)}
+`;
+
+function crearMapa3D(opts) {
+  if (!document.getElementById('bv3d-css')) {
+    const st = document.createElement('style');
+    st.id = 'bv3d-css'; st.textContent = CSS; document.head.appendChild(st);
+  }
+
+  const map = new maplibregl.Map({
+    container: opts.contenedor,
+    style: {
+      version: 8,
+      sources: { sat: { type: 'raster', tiles: [ESRI], tileSize: 256, attribution: 'Esri World Imagery' } },
+      layers: [{ id: 'sat', type: 'raster', source: 'sat' }],
+      sky: { 'sky-color': '#2a4a6b', 'horizon-color': '#f4c489', 'fog-color': '#ead9c4',
+             'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.92 },
+    },
+    center: opts.centro || [-87.99, 18.669],
+    zoom: opts.zoom ?? 14.6,
+    pitch: opts.pitch ?? 58,
+    bearing: opts.bearing ?? -28,
+    maxPitch: 75,
+    antialias: true,
+    attributionControl: { compact: true },
+  });
+
+  let faseActual = opts.fase ?? 4;
+  let renderer = null, camera = null, loaded = false;
+  const sites = [];     // sitios estáticos
+  const aguaMats = [];  // materiales de agua (brillo animado en render)
+  const boats = [];     // trajineras animadas
+  const markers = [];
+
+  // --- interpolación de la ruta de trajineras (en mercator para distancias) ---
+  const ruta = (window.BV_RUTA_TRAJINERAS || []).map((ll) =>
+    maplibregl.MercatorCoordinate.fromLngLat({ lng: ll[0], lat: ll[1] }, 0));
+  const segLen = []; let rutaLen = 0;
+  for (let i = 1; i < ruta.length; i++) {
+    const d = Math.hypot(ruta[i].x - ruta[i - 1].x, ruta[i].y - ruta[i - 1].y);
+    segLen.push(d); rutaLen += d;
+  }
+  function puntoRuta(t) { // t in [0,1) -> {merc, heading}
+    let d = t * rutaLen;
+    for (let i = 0; i < segLen.length; i++) {
+      if (d <= segLen[i]) {
+        const k = d / segLen[i], a = ruta[i], b = ruta[i + 1];
+        return {
+          x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: 0,
+          heading: Math.atan2(b.x - a.x, -(b.y - a.y)),
+        };
+      }
+      d -= segLen[i];
+    }
+    return { ...ruta[ruta.length - 1], heading: 0 };
+  }
+
+  function matrizSitio(merc, rotY, escala) {
+    const s = merc.meterInMercatorCoordinateUnits ? merc.meterInMercatorCoordinateUnits()
+      : maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0).meterInMercatorCoordinateUnits();
+    return new THREE.Matrix4()
+      .makeTranslation(merc.x, merc.y, merc.z || 0)
+      .scale(new THREE.Vector3(s * escala, -s * escala, s * escala))
+      .multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))
+      .multiply(new THREE.Matrix4().makeRotationY(rotY || 0));
+  }
+
+  function escenaConLuces() { // luz de atardecer: sol bajo cálido + relleno frío + ambiente
+    const sc = new THREE.Scene();
+    sc.add(new THREE.HemisphereLight(0xffd9b3, 0x3a4536, 0.85));
+    const sun = new THREE.DirectionalLight(0xffb36b, 2.6);
+    sun.position.set(0.9, 0.45, 0.35); sc.add(sun);
+    const fill = new THREE.DirectionalLight(0x8db4d8, 0.55);
+    fill.position.set(-0.7, 0.8, -0.5); sc.add(fill);
+    return sc;
+  }
+
+  // sombra suave falsa (blob radial) bajo cada edificio
+  let blobTex = null;
+  function getBlobTex() {
+    if (blobTex) return blobTex;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const cx = cv.getContext('2d');
+    const g = cx.createRadialGradient(64, 64, 8, 64, 64, 62);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = g; cx.fillRect(0, 0, 128, 128);
+    blobTex = new THREE.CanvasTexture(cv);
+    return blobTex;
+  }
+  function conSombra(clone, radio) {
+    const blob = new THREE.Mesh(
+      new THREE.PlaneGeometry(radio * 2.6, radio * 2.6),
+      new THREE.MeshBasicMaterial({ map: getBlobTex(), transparent: true, opacity: 0.4, depthWrite: false }));
+    blob.rotation.x = -Math.PI / 2;
+    blob.position.set(radio * 0.18, 0.05, 0.0); // leve corrimiento opuesto al sol
+    clone.add(blob);
+    return clone;
+  }
+
+  const layer = {
+    id: 'bv3d', type: 'custom', renderingMode: '3d',
+    async onAdd(mapIns, gl) {
+      camera = new THREE.Camera();
+      renderer = new THREE.WebGLRenderer({ canvas: mapIns.getCanvas(), context: gl, antialias: true });
+      renderer.autoClear = false;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const loader = new GLTFLoader();
+      const cache = {}, radios = {};
+      const getModel = (name) => cache[name] ||= new Promise((res, rej) =>
+        loader.load(window.BV_MODELS[name], (g) => {
+          const obj = g.scene;
+          if (name.startsWith('muse-')) { // modelos IA externos: normalizar escala y piso
+            // huella objetivo en metros (edificios hero 40 m; vegetación/rocas tamaño natural)
+            const TAM = { 'muse-palma1': 9, 'muse-palma2': 10, 'muse-ceiba': 11, 'muse-selva': 18,
+              'muse-roca1': 3, 'muse-roca2': 4.5, 'muse-roca3': 3.5, 'muse-arbusto': 3,
+              'muse-flores1': 2.6, 'muse-flores2': 2.6 };
+            const TINTE = { 'muse-ceiba': 1, 'muse-selva': 1 };
+            if (TINTE[name]) { // tinte selva tropical (estos vienen otoñales)
+              obj.traverse((o) => {
+                if (o.isMesh && o.material && o.material.color) {
+                  o.material = o.material.clone();
+                  const c = o.material.color;
+                  c.setRGB(c.r * 0.55, c.g * 0.95, c.b * 0.7);
+                }
+              });
+            }
+            const box = new THREE.Box3().setFromObject(obj);
+            const d = box.getSize(new THREE.Vector3());
+            const k = (TAM[name] || 40) / Math.max(d.x, d.z, 0.001);
+            obj.scale.setScalar(k);
+            const b2 = new THREE.Box3().setFromObject(obj);
+            obj.position.y -= b2.min.y;
+            const c = b2.getCenter(new THREE.Vector3());
+            obj.position.x -= c.x; obj.position.z -= c.z;
+          }
+          const bb = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+          radios[name] = Math.max(bb.x, bb.z) / 2 || 3;
+          res(obj);
+        }, undefined, rej));
+
+      for (const s of (window.BV_SITIOS || [])) {
+        const base = (await getModel(s.model));
+        const scene = escenaConLuces();
+        const grupo = new THREE.Group();
+        if (s.grid) { // retícula (frutales)
+          const { cols, rows, paso } = s.grid;
+          for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+            const m = conSombra(base.clone(true), radios[s.model]);
+            m.position.set((c - (cols - 1) / 2) * paso / s.escala, 0, -(r * paso) / s.escala);
+            grupo.add(m);
+          }
+        } else if (s.cluster && s.cluster.pts) { // puntos fijos [este, norte] en metros
+          for (const [e, n] of s.cluster.pts) {
+            const m = conSombra(base.clone(true), radios[s.model]);
+            m.position.set(e / s.escala, 0, -n / s.escala);
+            m.rotation.y = (e * 13.7) % 1.2;
+            grupo.add(m);
+          }
+        } else if (s.cluster) { // dispersión pseudoaleatoria
+          let seed = 7;
+          const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          for (let i = 0; i < s.cluster.n; i++) {
+            const m = conSombra(base.clone(true), radios[s.model]);
+            const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * s.cluster.radio;
+            m.position.set(Math.cos(a) * r / s.escala, 0, Math.sin(a) * r / s.escala);
+            m.scale.multiplyScalar(0.7 + rnd() * 0.6); // multiplicar: la raíz muse trae su normalización
+            grupo.add(m);
+          }
+        } else {
+          grupo.add(conSombra(base.clone(true), radios[s.model]));
+        }
+        scene.add(grupo);
+        const merc = maplibregl.MercatorCoordinate.fromLngLat({ lng: s.lngLat[0], lat: s.lngLat[1] }, 0);
+        sites.push({ ...s, scene, grupo, matriz: matrizSitio(merc, s.rot, s.escala), t0: 0, visible: false });
+      }
+
+      // ---- terreno de la maqueta: canales, lagunas, plazas y caminos ----
+      const localXZ = (ll, merc0, s0) => {
+        const mc = maplibregl.MercatorCoordinate.fromLngLat({ lng: ll[0], lat: ll[1] }, 0);
+        return [(mc.x - merc0.x) / s0, (mc.y - merc0.y) / s0]; // x=este, z=sur
+      };
+      const ribbonGeom = (ptsXZ, ancho) => { // listón suave (Catmull-Rom) de ancho fijo
+        const curve = new THREE.CatmullRomCurve3(ptsXZ.map((p) => new THREE.Vector3(p[0], 0, p[1])));
+        const n = ptsXZ.length * 14, pos = [], idx = [];
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, p = curve.getPoint(t), tg = curve.getTangent(t);
+          const px = -tg.z, pz = tg.x, w = ancho / 2;
+          pos.push(p.x + px * w, 0, p.z + pz * w, p.x - px * w, 0, p.z - pz * w);
+          if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx); g.computeVertexNormals();
+        return g;
+      };
+      const aguaMat = () => {
+        const m = new THREE.MeshPhongMaterial({ color: 0x2fb7c4, emissive: 0x0d4a52, emissiveIntensity: 0.7, shininess: 110, specular: 0xbfeaff, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
+        aguaMats.push(m);
+        return m;
+      };
+      const arenaMat = () => new THREE.MeshLambertMaterial({ color: 0xcdb892, side: THREE.DoubleSide });
+      const addTerreno = (lngLat, mesh, fase) => {
+        const merc0 = maplibregl.MercatorCoordinate.fromLngLat({ lng: lngLat[0], lat: lngLat[1] }, 0);
+        const scene = escenaConLuces();
+        const grupo = new THREE.Group();
+        grupo.add(mesh); scene.add(grupo);
+        sites.push({ id: 'terreno', fase, scene, grupo, matriz: matrizSitio(merc0, 0, 1), t0: 0, visible: false });
+      };
+      for (const c of (window.BV_CANALES || [])) {
+        const merc0 = maplibregl.MercatorCoordinate.fromLngLat({ lng: c.pts[0][0], lat: c.pts[0][1] }, 0);
+        const s0 = merc0.meterInMercatorCoordinateUnits();
+        const mesh = new THREE.Mesh(ribbonGeom(c.pts.map((p) => localXZ(p, merc0, s0)), c.ancho), aguaMat());
+        mesh.position.y = 0.45;
+        addTerreno(c.pts[0], mesh, c.fase);
+      }
+      for (const l of (window.BV_LAGUNAS || [])) {
+        const mesh = new THREE.Mesh(new THREE.CircleGeometry(l.r, 48), aguaMat());
+        mesh.rotation.x = -Math.PI / 2; mesh.position.y = 0.45;
+        addTerreno(l.c, mesh, l.fase);
+      }
+      for (const pz of (window.BV_PLAZAS || [])) {
+        const mesh = new THREE.Mesh(new THREE.CircleGeometry(pz.r, 48), arenaMat());
+        mesh.rotation.x = -Math.PI / 2; mesh.position.y = 0.3;
+        addTerreno(pz.c, mesh, pz.fase);
+      }
+      for (const cm of (window.BV_CAMINOS || [])) {
+        const merc0 = maplibregl.MercatorCoordinate.fromLngLat({ lng: cm.pts[0][0], lat: cm.pts[0][1] }, 0);
+        const s0 = merc0.meterInMercatorCoordinateUnits();
+        const mesh = new THREE.Mesh(ribbonGeom(cm.pts.map((p) => localXZ(p, merc0, s0)), cm.ancho), arenaMat());
+        mesh.position.y = 0.35;
+        addTerreno(cm.pts[0], mesh, cm.fase);
+      }
+      // parcelas agrícolas (milpa, pastizal, compostaje…): rectángulos de cultivo con surcos
+      for (const pa of (window.BV_PARCELAS || [])) {
+        const grupo = new THREE.Group();
+        const base = new THREE.Mesh(
+          new THREE.PlaneGeometry(pa.w, pa.h),
+          new THREE.MeshLambertMaterial({ color: pa.color || 0x7aa95c, side: THREE.DoubleSide })
+        );
+        base.rotation.x = -Math.PI / 2; base.position.y = 0.3;
+        grupo.add(base);
+        const nSurcos = Math.max(3, Math.floor(pa.h / 9));
+        const surcoMat = new THREE.MeshLambertMaterial({ color: pa.surco || 0x5d8244, side: THREE.DoubleSide });
+        for (let i = 1; i < nSurcos; i++) {
+          const su = new THREE.Mesh(new THREE.PlaneGeometry(pa.w * 0.92, 1.6), surcoMat);
+          su.rotation.x = -Math.PI / 2;
+          su.position.set(0, 0.34, -pa.h / 2 + (pa.h / nSurcos) * i);
+          grupo.add(su);
+        }
+        grupo.rotation.y = pa.rot || 0;
+        addTerreno(pa.c, grupo, pa.fase);
+      }
+
+      // trajineras animadas
+      if (ruta.length > 1) {
+        const base = await getModel('trajinera');
+        for (let i = 0; i < 4; i++) {
+          const scene = escenaConLuces();
+          const grupo = new THREE.Group();
+          grupo.add(base.clone(true));
+          scene.add(grupo);
+          boats.push({ scene, grupo, offset: i / 4, escala: 2.2, fase: 2 });
+        }
+      }
+
+      // etiquetas
+      for (const s of sites) {
+        if (!s.label) continue;
+        const el = document.createElement('div');
+        el.className = 'bv-lbl' + (s.fase === 4 ? ' f4' : '');
+        el.textContent = s.label;
+        const mk = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+          .setLngLat(s.lngLat).addTo(map);
+        markers.push({ mk, el, fase: s.fase });
+      }
+
+      loaded = true;
+      aplicarFase(faseActual, true);
+    },
+
+    render(gl, matrix) {
+      if (!loaded) return;
+      const m = new THREE.Matrix4().fromArray(matrix);
+      const now = performance.now();
+      renderer.resetState();
+      // brillo suave animado del agua (destello de atardecer)
+      const tw = 0.55 + 0.35 * Math.sin(now / 1500);
+      for (const am of aguaMats) am.emissiveIntensity = tw;
+
+      for (const s of sites) {
+        if (s.fase > faseActual) continue;
+        const k = s.t0 ? Math.min(1, (now - s.t0) / 700) : 1;
+        s.grupo.scale.setScalar(EASE(k) || 0.001);
+        camera.projectionMatrix = m.clone().multiply(s.matriz);
+        renderer.render(s.scene, camera);
+      }
+      if (faseActual >= 2) {
+        const t = (now / 90000);
+        for (const b of boats) {
+          const p = puntoRuta((t + b.offset) % 1);
+          camera.projectionMatrix = m.clone().multiply(matrizSitio(
+            { x: p.x, y: p.y, z: 0, meterInMercatorCoordinateUnits: () => maplibregl.MercatorCoordinate.fromLngLat(map.getCenter(), 0).meterInMercatorCoordinateUnits() },
+            p.heading, b.escala));
+          renderer.render(b.scene, camera);
+        }
+      }
+      map.triggerRepaint();
+    },
+  };
+
+  map.on('style.load', () => map.addLayer(layer));
+
+  function aplicarFase(n, inicial) {
+    for (const s of sites) {
+      const vis = s.fase <= n;
+      if (vis && !s.visible) s.t0 = inicial ? 0 : performance.now();
+      s.visible = vis;
+    }
+    faseActual = n;
+    actualizarEtiquetas();
+    map.triggerRepaint();
+  }
+  function actualizarEtiquetas() {
+    const z = map.getZoom();
+    for (const { el, fase } of markers)
+      el.style.display = (fase <= faseActual && z >= 14.8) ? '' : 'none';
+  }
+  map.on('zoom', actualizarEtiquetas);
+
+  let orbitando = null;
+  return {
+    map,
+    setFase: (n) => aplicarFase(n, false),
+    getFase: () => faseActual,
+    flyTo: (lngLat, zoom, bearing) =>
+      map.flyTo({ center: lngLat, zoom: zoom ?? 16.5, pitch: 62, bearing: bearing ?? map.getBearing(), duration: 2600 }),
+    orbitar(on) {
+      if (on && !orbitando) {
+        orbitando = setInterval(() => map.easeTo({ bearing: map.getBearing() + 12, duration: 1900, easing: (x) => x }), 1800);
+      } else if (!on && orbitando) { clearInterval(orbitando); orbitando = null; }
+      return !!orbitando;
+    },
+  };
+}
+
+
+const qs = new URLSearchParams(location.search);
+if (qs.get('video')) document.body.classList.add('video');
+if (qs.get('clean')) document.body.classList.add('clean');
+const vista = crearMapa3D({
+  contenedor: 'mapa',
+  centro: qs.get('c') ? qs.get('c').split(',').map(Number) : [-87.991, 18.668],
+  zoom: qs.get('z') ? Number(qs.get('z')) : 14.3,
+});
+window.BV_VISTA = vista;
+
+const DEST = {
+  predio: { c: [-87.991, 18.668], z: 14.3, b: -28 },
+  nucleo: { c: [-87.9872, 18.6714], z: 16.4, b: -40 },
+  orilla: { c: [-88.0055, 18.665], z: 15.6, b: 70 },
+  campo:  { c: [-87.982, 18.662], z: 15.4, b: -10 },
+};
+document.querySelectorAll('[data-go]').forEach((btn) => {
+  btn.onclick = () => { const d = DEST[btn.dataset.go]; vista.flyTo(d.c, d.z, d.b); };
+});
+document.getElementById('orbita').onclick = function () {
+  this.classList.toggle('on', vista.orbitar(!this.classList.contains('on')));
+};
+
+// ---- Visita guiada: paradas con vuelo, tarjeta y video real de cada zona ----
+const TOUR = [
+  { t: 'El predio completo', d: 'Unas 783 ha de selva y costa en Costa Maya. Todo el proyecto vive DENTRO del predio: conservación primero, construcción ligera por fases.', c: [-87.991, 18.668], z: 14.3, b: -28, video: 'masterplan' },
+  { t: 'Portal de acceso CAV', d: 'La entrada ceremonial al Cultural Artistic Village: plaza de llegada, control de acceso y el inicio del camino principal hacia el núcleo.', c: [-87.9763, 18.6693], z: 16.5, b: 40, video: null },
+  { t: 'Zigurat · Academia de los 7 Artes', d: 'El corazón simbólico: zigurat escalonado con terrazas-jardín en cada nivel, inspirado en los jardines colgantes. Aulas, talleres y residencias artísticas.', c: [-87.9878, 18.6708], z: 16.9, b: -45, video: 'zigurat' },
+  { t: 'Torre de Babel', d: 'Torre-mirador y academia vertical: siete niveles de arcos iluminados, jardín en la azotea y vista a todo el predio y la bahía.', c: [-87.987, 18.6722], z: 16.9, b: 130, video: 'torre' },
+  { t: 'Atrio de las Artes', d: 'La vida interior del CAV: atrio circular con óculo de cristal, balcones llenos de plantas, Café de los 7 Artes, tiendas de cerámica y pintura, bar artesano.', c: [-87.9883, 18.671], z: 17.1, b: -90, video: 'atrio' },
+  { t: 'Concert Dome y canales de noche', d: 'El anfiteatro geodésico azul junto a los canales: de noche, trajineras iluminadas estilo Xochimilco, malecón de restaurantes y música en vivo.', c: [-87.9856, 18.6719], z: 16.8, b: 160, video: 'noche' },
+  { t: 'Santuario de orquídeas', d: 'La franja de conservación: pasarelas elevadas entre orquídeas y un cenote-laguna natural. Al amanecer, el invernadero-orquidario brilla entre la bruma.', c: [-87.9925, 18.6745], z: 16.1, b: -20, video: 'amanecer' },
+  { t: 'Orilla: cabañas y trajineras', d: 'Cabañas palafito con techo de palapa sobre la laguna, muelle con embarcadero y la ruta de trajineras que conecta la orilla con el núcleo.', c: [-88.0022, 18.6618], z: 16.1, b: 70, video: null },
+  { t: 'Comunidad autosustentable', d: 'El corredor agrícola: milpa maya, huerta bajo paneles agrovoltaicos, gallineros móviles en pastizal rotativo, apiarios de melipona y la acequia de riego que baja del núcleo.', c: [-87.9789, 18.6618], z: 16.1, b: -30, video: null },
+  { t: 'Plaza agrícola y cocina comunal', d: 'El corazón social del campo: cocina comunal bajo una gran palapa, aula en la selva para talleres y la aldea agrícola con su vivero forestal de reforestación.', c: [-87.9808, 18.6598], z: 16.4, b: 25, video: null },
+];
+let tourIdx = -1;
+const $t = (id) => document.getElementById(id);
+const vidov = $t('vidov'), vid = vidov.querySelector('video');
+function tourGo(i) {
+  tourIdx = (i + TOUR.length) % TOUR.length;
+  const s = TOUR[tourIdx];
+  $t('tour-t').textContent = s.t;
+  $t('tour-d').textContent = s.d;
+  $t('tour-paso').textContent = `${tourIdx + 1} / ${TOUR.length}`;
+  $t('tour-ver').style.display = s.video ? '' : 'none';
+  map_ = vista.map;
+  map_.flyTo({ center: s.c, zoom: s.z, pitch: 60, bearing: s.b, duration: 3400, essential: true });
+}
+let map_;
+$t('tourbtn').onclick = () => {
+  document.body.classList.add('tour');
+  vista.setFase(4);
+  document.querySelectorAll('.fbtn').forEach((b) => b.classList.toggle('on', b.dataset.f === '4'));
+  tourGo(0);
+};
+$t('tour-next').onclick = () => tourGo(tourIdx + 1);
+$t('tour-prev').onclick = () => tourGo(tourIdx - 1);
+$t('tour-x').onclick = () => document.body.classList.remove('tour');
+$t('tour-ver').onclick = () => {
+  const s = TOUR[tourIdx];
+  if (!s.video) return;
+  vid.src = `assets/demos/${s.video}.mp4`;
+  vidov.classList.add('on');
+  vid.play().catch(() => {});
+};
+function cerrarVideo() { vid.pause(); vid.removeAttribute('src'); vid.load(); vidov.classList.remove('on'); }
+vidov.querySelector('.vx').onclick = cerrarVideo;
+vidov.onclick = (e) => { if (e.target === vidov) cerrarVideo(); };
+vid.onended = cerrarVideo;
+const fdesc = document.getElementById('fdesc');
+document.querySelectorAll('.fbtn').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('.fbtn').forEach((b) => b.classList.remove('on'));
+    btn.classList.add('on');
+    const f = Number(btn.dataset.f);
+    vista.setFase(f);
+    fdesc.textContent = f === 4 ? 'Proyecto completo' : (window.BV_FASES[f] || '');
+  };
+});
+</script>
+</body>
+</html>

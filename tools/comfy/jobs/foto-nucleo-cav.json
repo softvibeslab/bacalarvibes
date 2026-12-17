@@ -1,0 +1,97 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "RealVisXL_V5.0_fp16.safetensors"
+  }
+ },
+ "2": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "bv-nucleo-cav.png"
+  }
+ },
+ "3": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "2",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "4": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "photorealistic aerial drone photo of an eco cultural village in the jungle: a stepped circular ziggurat of sandy limestone with green terraces, a round tower, a geodesic glass amphitheater dome, curved market buildings with solar roofs, small dome pavilions, golden hour warm light, ultra detailed, professional photography, 8k",
+   "clip": [
+    "1",
+    1
+   ]
+  }
+ },
+ "5": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "text, watermark, map labels, ui, cartoon, illustration, low quality, blurry, city, roads grid, cars",
+   "clip": [
+    "1",
+    1
+   ]
+  }
+ },
+ "6": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 20261210,
+   "steps": 30,
+   "cfg": 5.5,
+   "sampler_name": "dpmpp_2m_sde",
+   "scheduler": "karras",
+   "denoise": 0.55,
+   "model": [
+    "1",
+    0
+   ],
+   "positive": [
+    "4",
+    0
+   ],
+   "negative": [
+    "5",
+    0
+   ],
+   "latent_image": [
+    "3",
+    0
+   ]
+  }
+ },
+ "7": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "6",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "8": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "foto_nucleo-cav",
+   "images": [
+    "7",
+    0
+   ]
+  }
+ }
+}

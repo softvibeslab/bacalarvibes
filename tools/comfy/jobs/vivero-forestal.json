@@ -1,0 +1,86 @@
+{
+ "4": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "RealVisXL_V5.0_fp16.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 1344,
+   "height": 768,
+   "batch_size": 1
+  }
+ },
+ "6": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "native tree nursery seen from above: thousands of small green seedlings in black plastic pots arranged in long neat rows on bare ground, a few low hoop tunnels covered with (bright white shade cloth fabric:1.3), workers in straw hats potting young trees, sandy paths between seedling beds, irrigation misters spraying fine water, dense tropical jungle around the clearing, aerial architectural visualization, photorealistic masterplan render, Caribbean coastal jungle of Quintana Roo Mexico, lush tropical vegetation, golden hour light, soft haze, ultra detailed, professional archviz, 8k",
+   "clip": [
+    "4",
+    1
+   ]
+  }
+ },
+ "7": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "text": "text, watermark, logo, people deformed, cartoon, illustration, painting, low quality, blurry, oversaturated, city skyline, skyscrapers, cars, highway, solar panels, photovoltaic panels, solar farm",
+   "clip": [
+    "4",
+    1
+   ]
+  }
+ },
+ "3": {
+  "class_type": "KSampler",
+  "inputs": {
+   "seed": 20261425,
+   "steps": 32,
+   "cfg": 5.5,
+   "sampler_name": "dpmpp_2m_sde",
+   "scheduler": "karras",
+   "denoise": 1.0,
+   "model": [
+    "4",
+    0
+   ],
+   "positive": [
+    "6",
+    0
+   ],
+   "negative": [
+    "7",
+    0
+   ],
+   "latent_image": [
+    "5",
+    0
+   ]
+  }
+ },
+ "8": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "3",
+    0
+   ],
+   "vae": [
+    "4",
+    2
+   ]
+  }
+ },
+ "9": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "autosust_vivero-forestal",
+   "images": [
+    "8",
+    0
+   ]
+  }
+ }
+}

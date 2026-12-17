@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Proyección CAV · Bahía de Chetumal</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+  :root {
+    --ink: #1a2420;
+    --ink-soft: #3d4a44;
+    --paper: #f4f0e6;
+    --paper-2: #e7e1d2;
+    --line: #c9c0ad;
+    --reed: #1e6b45;
+    --reed-wash: rgba(30, 107, 69, 0.22);
+    --stone: #8d5a2b;
+    --stone-wash: rgba(141, 90, 43, 0.22);
+    --water: #0e6e86;
+    --water-wash: rgba(14, 110, 134, 0.2);
+    --no: #7a3e3e;
+    --shadow: 0 18px 40px rgba(16, 28, 24, 0.28);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: #0c1412;
+  }
+  #map { position: absolute; inset: 0; }
+  .leaflet-container { background: #123028; font-family: inherit; }
+
+  .clipboard {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: min(392px, calc(100vw - 32px));
+    z-index: 500;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 6px 18px 18px 6px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .clip-head {
+    padding: 18px 18px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  h1 {
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.05;
+    margin: 6px 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .lede { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip, .scene, .place {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .chip { padding: 5px 10px; font-size: 12px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .chip:focus-visible, .scene:focus-visible, .place:focus-visible, .map-btn:focus-visible {
+    outline: 2px solid var(--water);
+    outline-offset: 2px;
+  }
+  .scroll { overflow: auto; padding: 8px 12px 16px; }
+  .group-label {
+    margin: 14px 6px 6px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .scene {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 10px;
+    text-align: left;
+    border-radius: 12px;
+    padding: 8px;
+    margin: 0 0 8px;
+    border-color: transparent;
+  }
+  .scene img { width: 92px; height: 68px; object-fit: cover; border-radius: 8px; display: block; }
+  .scene strong { display: block; font-size: 14px; line-height: 1.2; }
+  .scene span { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-soft); line-height: 1.3; }
+  .scene[aria-pressed="true"] { background: white; border-color: var(--ink); }
+  .scene.hidden, .place.hidden { display: none; }
+  .tag {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .tag.firme { background: var(--stone-wash); color: var(--stone); }
+  .tag.agua { background: var(--water-wash); color: var(--water); }
+  .tag.no { background: rgba(122, 62, 62, 0.12); color: var(--no); }
+  .tag.orilla, .tag.selva { background: var(--reed-wash); color: var(--reed); }
+  .place {
+    width: 100%;
+    text-align: left;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 0 0 6px;
+    display: block;
+  }
+  .place[aria-pressed="true"] { background: white; border-color: var(--ink); }
+  .place strong { font-size: 14px; }
+  .place span { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+  .note {
+    margin: 12px 6px 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+  .map-chrome {
+    position: absolute;
+    z-index: 500;
+    left: 16px;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .sat-pill, .banner, .map-btn {
+    background: rgba(244, 240, 230, 0.94);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .sat-pill {
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .banner {
+    max-width: min(420px, calc(100vw - 440px));
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.35;
+    display: none;
+  }
+  .banner.show { display: block; }
+  .map-btn {
+    font: inherit;
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  .leaflet-bottom.leaflet-left { margin-bottom: 12px; }
+  .photo {
+    position: absolute;
+    z-index: 500;
+    left: 64px;
+    bottom: 16px;
+    width: 300px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 10px;
+    display: none;
+  }
+  .photo.show { display: block; }
+  .photo img { width: 100%; height: 148px; object-fit: cover; border-radius: 8px; display: block; }
+  .photo strong {
+    display: block;
+    margin-top: 8px;
+    font-family: "Iowan Old Style", Palatino, serif;
+    font-size: 18px;
+    line-height: 1.15;
+  }
+  .photo p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+  .leaflet-popup-content-wrapper {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+  }
+  .leaflet-popup-content { margin: 10px 12px; width: 240px !important; }
+  .leaflet-popup-content img { width: 240px; height: 150px; object-fit: cover; border-radius: 8px; display: block; }
+  .leaflet-popup-content strong { display: block; margin-top: 8px; font-family: "Iowan Old Style", Palatino, serif; font-size: 16px; }
+  .leaflet-popup-content p { margin: 4px 0 0; font-size: 12px; line-height: 1.35; }
+  .pin-label {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 11px;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  @keyframes flow { to { stroke-dashoffset: -48; } }
+  .ruta-line { stroke-dasharray: 7 9; animation: flow 2.8s linear infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .ruta-line { animation: none; }
+  }
+  @media (max-width: 800px) {
+    .clipboard {
+      top: auto;
+      left: 8px;
+      right: 8px;
+      bottom: calc(8px + env(safe-area-inset-bottom));
+      width: auto;
+      height: 46vh;
+      border-radius: 16px;
+    }
+    .banner { max-width: calc(100vw - 32px); max-height: 30vh; overflow: auto; }
+    .map-chrome { top: 10px; left: 10px; right: 10px; flex-direction: row; flex-wrap: wrap; }
+    .sat-pill { display: none; }
+    .map-btn { padding: 8px 12px; font-size: 13px; }
+    .photo { display: none !important; }
+    h1 { font-size: 22px; }
+    .clip-head { padding: 12px 14px 10px; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="map-chrome">
+  <div class="sat-pill">Satélite · hectáreas de Calderas</div>
+  <button class="map-btn" type="button" id="fit">Ver las 783 ha</button>
+  <button class="map-btn" type="button" id="abrir3d" title="Maqueta 3D sobre el satélite">Verlo en 3D</button>
+  <button class="map-btn" type="button" id="abrirgal" title="Frames de los videos CAV, fotos del masterplan y renders">Galería</button>
+  <div class="banner" id="banner"></div>
+</div>
+<article class="photo" id="photo"></article>
+<aside class="clipboard">
+  <div class="clip-head">
+    <p class="eyebrow">Proyección sobre el terreno</p>
+    <h1>Sobre las hectáreas</h1>
+    <p class="lede">Nada va a suelo urbano. Cada render se acomoda dentro de las 783 hectáreas de Calderas, en la franja donde el monte lo aguanta.</p>
+    <div class="chips" role="group" aria-label="Filtrar capas">
+      <button class="chip" type="button" data-filter="todo" aria-pressed="true">Todo</button>
+      <button class="chip" type="button" data-filter="orilla" aria-pressed="false">Orilla</button>
+      <button class="chip" type="button" data-filter="selva" aria-pressed="false">Selva</button>
+      <button class="chip" type="button" data-filter="firme" aria-pressed="false">Tierra firme</button>
+      <button class="chip" type="button" data-filter="agua" aria-pressed="false">El agua</button>
+      <button class="chip" type="button" data-filter="no" aria-pressed="false">Sin sitio</button>
+    </div>
+  </div>
+  <div class="scroll" id="list"></div>
+</aside>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const hectareBounds = L.latLngBounds([18.645, -88.03], [18.698, -87.97]);
+
+const outlineRing = [
+  [18.690, -88.002],
+  [18.689, -87.984],
+  [18.651, -87.983],
+  [18.650, -88.001]
+];
+const orchidRing = [
+  [18.689, -88.002],
+  [18.688, -87.9962],
+  [18.652, -87.9954],
+  [18.651, -88.001]
+];
+const forestRing = [
+  [18.688, -87.9962],
+  [18.687, -87.9905],
+  [18.653, -87.9898],
+  [18.652, -87.9954]
+];
+const firmRing = [
+  [18.687, -87.9905],
+  [18.686, -87.984],
+  [18.654, -87.9832],
+  [18.653, -87.9898]
+];
+const shoreLine = [
+  [18.686, -88.009],
+  [18.676, -88.0082],
+  [18.666, -88.0074],
+  [18.656, -88.0086]
+];
+
+const pieces = [
+  {
+    id: "torre",
+    group: "firme",
+    title: "Torre de las 7 Artes",
+    where: "Núcleo seco, dentro de las 783 ha",
+    frame: "frames/torre.jpg",
+    center: [18.674, -87.9872],
+    zoom: 15,
+    text: "El zigurat queda en la tierra firme del fondo, lejos de la orilla. Ahí el monte ya no es manglar. Se abre un claro y la torre se queda entre la selva, no sobre una calle. Del mismo video del 28: las academias y galerías de techos solares comparten el claro, el puente atirantado se vuelve pasarela entre claros, y el arco con el nombre CAV marca la entrada del camino."
+  },
+  {
+    id: "atrio",
+    group: "firme",
+    title: "Galerías, café y librería",
+    where: "El mismo núcleo, a ras de suelo",
+    frame: "frames/atrio.jpg",
+    center: [18.6702, -87.9864],
+    zoom: 16,
+    text: "El atrio no es un edificio aparte en la ciudad. Es la planta que se habita al pie de la torre, con el programa que el video rotula: tienda de pinturas y materiales de arte, cerámica y escultura, galería en el piso 2, Café de los 7 Artes en el 3, cafetería-librería, Bar Artesano y restaurante creativo que cocina lo que dan la huerta y el apiario."
+  },
+  {
+    id: "plaza",
+    group: "firme",
+    title: "Plaza y torre jardín",
+    where: "Claro entre la selva y el núcleo",
+    frame: "frames/plaza.jpg",
+    center: [18.6716, -87.9908],
+    zoom: 15,
+    text: "La plaza del 30 de noviembre es un claro en la franja seca, antes de llegar a la torre. El agua que se ve en el render es la bahía, al oeste, no un canal abierto en el monte. Las fuentes y el espejo de agua captan lluvia. La cúpula geodésica de ese video se vuelve el invernadero de orquídeas, más abajo en esta lista."
+  },
+  {
+    id: "cupulas",
+    group: "firme",
+    title: "Cúpulas y puente",
+    where: "Tierra firme, mirando a la orilla",
+    frame: "frames/cupulas.jpg",
+    center: [18.6794, -87.9896],
+    zoom: 15,
+    text: "Las cúpulas se reparten en el norte del núcleo seco, con vista al agua y sin pisar la franja de orquídeas. El puente une dos claros. No cruza el manglar. La torre-hotel de balcones vegetados de ese amanecer no se levanta: su programa de hospedaje baja a las cabañas del sur, y los domos menores son pabellones y talleres de la residencia."
+  },
+  {
+    id: "noche",
+    group: "agua",
+    title: "Cúpula y trajineras",
+    where: "La orilla de estas hectáreas",
+    frame: "frames/noche.jpg",
+    center: [18.670, -88.0076],
+    zoom: 14,
+    text: "La cúpula de conciertos —el «Concert Dome» que el video rotula— se apoya en el borde seco, de cara al agua. Las trajineras recorren la bahía que ya baña estas hectáreas, a lo largo del frente, sin dragar un canal. El malecón gastronómico de esa noche es una terraza en el mismo borde, junto al muelle, con luz baja por el manatí."
+  },
+  {
+    id: "marina",
+    group: "no",
+    title: "Helipuertos y marina",
+    where: "No caben en estas hectáreas",
+    frame: "frames/marina.jpg",
+    center: null,
+    zoom: 13,
+    text: "El video del 9 trae la versión máxima: marina, cuatro o más helipuertos, dos estadios, estacionamientos masivos, autopista, lagunas dragadas y barrios en retícula. Nada de eso tiene franja aquí. Lo que sí se rescata: la marina baja a un muelle de pilotes, de los helipuertos queda uno de emergencias tierra adentro, y los coches se detienen en una bolsa pequeña a la entrada."
+  }
+];
+
+const places = [
+  {
+    id: "orquideas",
+    group: "orilla",
+    title: "Santuario de orquídeas",
+    where: "Primeras hectáreas, pegadas al agua",
+    center: [18.670, -87.9986],
+    zoom: 14,
+    text: "Las hectáreas de la orilla se dejan como están. Aquí viven las orquídeas que ya crecieron. Una pasarela elevada solo si no hay otro paso. Sin torre y sin desmonte."
+  },
+  {
+    id: "selva",
+    group: "selva",
+    title: "Huerta, abejas y frutales",
+    where: "Hectáreas de selva, en claros",
+    center: [18.666, -87.9932],
+    zoom: 15,
+    text: "La franja de en medio es selva. Las abejas y la huerta entran en claros que ya existan. Los frutales se siembran entre los árboles, por manchones, no como un tablón abierto."
+  },
+  {
+    id: "cabanas",
+    group: "firme",
+    title: "Cabañas, taller y residencia",
+    where: "Sur del núcleo seco",
+    center: [18.659, -87.9868],
+    zoom: 15,
+    text: "Al sur de la torre, todavía en tierra firme, van pocas cabañas, el taller y la residencia. Quedan separadas del claro principal para no volver esto una ciudad."
+  },
+  {
+    id: "invernadero",
+    group: "selva",
+    title: "Invernadero de orquídeas",
+    where: "Claro junto a la franja de la orilla",
+    center: [18.6712, -87.995],
+    zoom: 15,
+    text: "La cúpula geodésica del 30 de noviembre aterriza aquí como invernadero: propagación de orquídeas con registro UMA y jardín que se visita. Lo del perfume empieza en esta mesa de cultivo, no cortando flores del santuario."
+  },
+  {
+    id: "muelle",
+    group: "agua",
+    title: "Muelle y terraza del atardecer",
+    where: "Borde seco, frente a la bahía",
+    center: [18.669, -88.0055],
+    zoom: 15,
+    text: "La marina del 9 de diciembre reducida a su parte útil: un muelle de madera sobre pilotes donde atracan trajineras y lanchas que llegan de Calderitas y Chetumal, y una terraza para comer viendo el agua. Concesión de zona federal y manifiesto de impacto antes de clavar el primer pilote."
+  }
+];
+
+const map = L.map("map", { zoomControl: false, minZoom: 9, maxZoom: 18 });
+L.control.zoom({ position: "bottomleft" }).addTo(map);
+const satellite = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { attribution: "Satélite © Esri, Maxar, Earthstar Geographics", maxZoom: 19 }
+).addTo(map);
+const names = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+  { attribution: "Lugares © Esri", maxZoom: 19, pane: "overlayPane" }
+).addTo(map);
+
+function poly(ring, color, fill) {
+  return L.polygon(ring, {
+    color: color,
+    weight: 2,
+    fillColor: color,
+    fillOpacity: fill,
+    opacity: 0.95
+  });
+}
+const outline = poly(outlineRing, "#1a2420", 0.04).addTo(map);
+outline.setStyle({ dashArray: "6 6", weight: 2 });
+const orchids = poly(orchidRing, "#1e6b45", 0.28).addTo(map);
+const forest = poly(forestRing, "#1e6b45", 0.16).addTo(map);
+const firm = poly(firmRing, "#8d5a2b", 0.22).addTo(map);
+const shore = L.polyline(shoreLine, { color: "#f4f0e6", weight: 3, className: "ruta-line" }).addTo(map);
+
+function label(latlng, text) {
+  return L.marker(latlng, {
+    interactive: false,
+    icon: L.divIcon({
+      className: "",
+      html: '<div class="pin-label">' + text + "</div>",
+      iconSize: [168, 22],
+      iconAnchor: [84, 28]
+    })
+  });
+}
+label([18.6925, -87.993], "783 ha · Calderas").addTo(map);
+function dot(latlng, fill) {
+  return L.circleMarker(latlng, { radius: 6, color: "#f4f0e6", weight: 2, fillColor: fill, fillOpacity: 1 }).addTo(map);
+}
+pieces.concat(places).forEach(function (item) {
+  if (!item.center) return;
+  const fill = item.group === "agua" ? "#0e6e86" : item.group === "firme" ? "#8d5a2b" : "#1e6b45";
+  dot(item.center, fill);
+});
+
+const isMobile = () => window.matchMedia("(max-width: 800px)").matches;
+function pads() {
+  return isMobile()
+    ? { paddingTopLeft: [16, 56], paddingBottomRight: [16, Math.round(window.innerHeight * 0.48)] }
+    : { paddingTopLeft: [24, 24], paddingBottomRight: [420, 24] };
+}
+map.fitBounds(hectareBounds, pads());
+
+const list = document.getElementById("list");
+const banner = document.getElementById("banner");
+const photo = document.getElementById("photo");
+
+function card(item, kind) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = kind;
+  b.dataset.group = item.group;
+  b.dataset.id = item.id;
+  b.setAttribute("aria-pressed", "false");
+  if (item.frame) {
+    b.innerHTML = '<img alt="" src="' + item.frame + '" /><div><strong>' + item.title + '</strong><span>' + item.where + '</span><em class="tag ' + item.group + '">' + tagName(item.group) + "</em></div>";
+  } else {
+    b.innerHTML = '<strong>' + item.title + '</strong><span>' + item.where + '</span>';
+  }
+  b.addEventListener("click", function () { choose(item, b); });
+  return b;
+}
+function tagName(g) {
+  return { firme: "Tierra firme", agua: "El agua", no: "Sin sitio", selva: "Selva", orilla: "Orilla" }[g];
+}
+
+const hR = document.createElement("p");
+hR.className = "group-label";
+hR.textContent = "Renders del CAV";
+list.appendChild(hR);
+pieces.forEach(function (p) { list.appendChild(card(p, "scene")); });
+const hC = document.createElement("p");
+hC.className = "group-label";
+hC.textContent = "El resto de las hectáreas";
+list.appendChild(hC);
+places.forEach(function (p) { list.appendChild(card(p, "place")); });
+const note = document.createElement("p");
+note.className = "note";
+note.textContent = "Proyección de unas 783 hectáreas sobre la selva de Calderas, de la orilla hacia adentro: 4.3 km de frente y 1.8 km tierra adentro. No es el polígono de Guillermo. Las 170 hectáreas de playa y las 350 siguen sin coordenadas, así que no se dibujan. El satélite es World Imagery de Esri.";
+list.appendChild(note);
+
+function highlight(group) {
+  orchids.setStyle({ weight: 2, fillOpacity: 0.28 });
+  forest.setStyle({ weight: 2, fillOpacity: 0.16 });
+  firm.setStyle({ weight: 2, fillOpacity: 0.22 });
+  if (group === "orilla") orchids.setStyle({ weight: 4, fillOpacity: 0.48 });
+  if (group === "selva") forest.setStyle({ weight: 4, fillOpacity: 0.4 });
+  if (group === "firme" || group === "agua") firm.setStyle({ weight: 4, fillOpacity: 0.4 });
+}
+
+function choose(item, button) {
+  document.querySelectorAll(".scene, .place").forEach(function (el) { el.setAttribute("aria-pressed", "false"); });
+  button.setAttribute("aria-pressed", "true");
+  map.closePopup();
+  photo.innerHTML = (item.frame ? '<img alt="" src="' + item.frame + '" />' : "") + "<strong>" + item.title + "</strong><p>" + item.text + "</p>";
+  if (item.group === "no") {
+    highlight(null);
+    photo.classList.remove("show");
+    map.fitBounds(hectareBounds, pads());
+    banner.textContent = item.text;
+    banner.classList.add("show");
+    return;
+  }
+  banner.classList.remove("show");
+  photo.classList.add("show");
+  if (isMobile()) {
+    banner.innerHTML = "<strong>" + item.title + ".</strong> " + item.text;
+    banner.classList.add("show");
+  }
+  highlight(item.group);
+  const zoom = item.zoom;
+  const shift = map.project(item.center, zoom).add(
+    isMobile() ? [0, Math.round(window.innerHeight * 0.2)] : [190, 20]
+  );
+  const center = map.unproject(shift, zoom);
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  map[motion ? "setView" : "flyTo"](center, zoom, { duration: 0.8 });
+}
+
+document.getElementById("fit").addEventListener("click", function () {
+  document.querySelectorAll(".scene, .place").forEach(function (el) { el.setAttribute("aria-pressed", "false"); });
+  banner.classList.remove("show");
+  photo.classList.remove("show");
+  highlight(null);
+  map.closePopup();
+  map.fitBounds(hectareBounds, pads());
+});
+
+document.querySelectorAll(".chip").forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+    chip.setAttribute("aria-pressed", "true");
+    const f = chip.dataset.filter;
+    document.querySelectorAll(".scene, .place").forEach(function (el) {
+      el.classList.toggle("hidden", f !== "todo" && el.dataset.group !== f);
+    });
+    function show(layer, on) { if (on) layer.addTo(map); else map.removeLayer(layer); }
+    const all = f === "todo";
+    show(outline, all || f !== "no");
+    show(orchids, all || f === "orilla");
+    show(forest, all || f === "selva");
+    show(firm, all || f === "firme" || f === "agua");
+    show(shore, all || f === "agua");
+    names.addTo(map);
+  });
+});
+
+// Vista 3D (vista3d.html embebida; carga diferida)
+(function () {
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:4000;background:#0d1218;display:none";
+  ov.innerHTML =
+    '<button type="button" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;' +
+    'font:inherit;border-radius:999px;padding:8px 18px;cursor:pointer">Volver al plano</button>' +
+    '<iframe title="Vista 3D" style="width:100%;height:100%;border:0"></iframe>';
+  document.body.appendChild(ov);
+  document.getElementById("abrir3d").addEventListener("click", () => {
+    const fr = ov.querySelector("iframe");
+    if (!fr.src) fr.src = "vista3d.html";
+    ov.style.display = "block";
+  });
+  ov.querySelector("button").addEventListener("click", () => { ov.style.display = "none"; });
+})();
+
+// Galería (galeria.html embebida; carga diferida)
+(function () {
+  const ov = document.createElement("div");
+  ov.style.cssText = "position:fixed;inset:0;z-index:4000;background:#0d1218;display:none";
+  ov.innerHTML =
+    '<button type="button" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;' +
+    'font:inherit;border-radius:999px;padding:8px 18px;cursor:pointer">Volver al plano</button>' +
+    '<iframe title="Galería" style="width:100%;height:100%;border:0"></iframe>';
+  document.body.appendChild(ov);
+  document.getElementById("abrirgal").addEventListener("click", () => {
+    const fr = ov.querySelector("iframe");
+    if (!fr.src) fr.src = "galeria.html";
+    ov.style.display = "block";
+  });
+  ov.querySelector("button").addEventListener("click", () => { ov.style.display = "none"; });
+})();
+</script>
+</body>
+</html>
